@@ -1,0 +1,4 @@
+# Optional. Tested with CPython 3.12. No third-party imports for the offline checker.
+numpy==2.3.5
+scipy==1.15.3
+pyarrow==19.0.1

@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; object-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>报警模型审计 · Selection Only Moves the Trace</title>
+<style>
+:root{--paper:#f5f5ef;--ink:#162f35;--sub:#4d6567;--line:#dce3de;--deep:#073e40;--green:#007766;--gold:#be552f;--soft:#edf5f0;--muted:#74857d}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:0 34px 30px}header,.top,.row,.meta,.axis,.switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:21px 0;border-bottom:1px solid #cedad1}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:680;letter-spacing:.025em}
+.brand svg{width:31px;height:31px}.pill{border-radius:24px;padding:5px 11px;font-size:12px;background:#e1eee6;color:#0e6759;font-weight:650}.pill:before{content:"";display:inline-block;width:6px;height:6px;border-radius:6px;background:currentColor;vertical-align:2px;margin-right:6px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.8vw,38px);line-height:1.3;letter-spacing:-.035em;font-weight:680}h2{font-size:18px}h3{font-size:15px}p{color:var(--sub)}.sub{font-size:14px;margin-top:7px}
+.top{padding:28px 0 24px}.switch{gap:5px;flex-wrap:wrap}.signature{font-size:13px;color:var(--sub)}
+button,select,input,.button{font:inherit;color:inherit;border-radius:8px;border:1px solid #c9d6d0;background:#fff;min-height:38px;padding:6px 12px}button,select,.button{cursor:pointer;font-weight:580;font-size:13px}
+button:hover,.button:hover,select:hover{background:var(--soft);border-color:var(--green)}input:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,.button:focus-within{outline:3px solid #76bca7;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.panel{background:white;padding:22px 24px;border-radius:16px;border:1px solid var(--line);box-shadow:0 2px 4px #00271403}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.inputs{display:grid;grid-template-columns:1fr 1fr;gap:14px 15px;margin-top:15px}
+.inputs label{color:var(--sub);font-size:13px;font-weight:540;display:block}
+.inputs input{display:block;width:100%;min-width:0;height:42px;margin-top:4px;color:var(--ink);font:600 18px/1.2 ui-monospace,monospace}
+input:invalid{border-color:var(--gold)}.small{font-size:12px;color:var(--sub)}.number{font:500 13px ui-monospace,monospace;color:var(--green);padding-right:4px}
+.stepper{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap}.stepper button{flex:1 1 auto;min-height:34px}
+.dark{background:var(--deep);color:#f8fff9;padding:22px 24px;border-radius:16px 16px 0 0}
+.dark[data-state="yes"]{background:#763c2c}.dark[data-state="no"]{background:#115456}
+.dark[data-state="error"]{background:#663535}.dark p{color:#dbf2ec;line-height:1.5;font-size:14px}.dark h2{font-size:26px;line-height:1.35;margin:12px 0 7px}.stat{font-size:12px;letter-spacing:.1em;color:#d0f3e6}.tag{border:1px solid #ffffff62;border-radius:20px;padding:2px 10px;font-size:12px}
+.output{border-radius:0 0 16px 16px;border-top:0}.num{font:620 18px/1.4 ui-monospace,monospace}.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:9px 0 12px}.legend span:before{content:"";display:inline-block;width:12px;height:9px;margin-right:5px;border-radius:2px;background:var(--green)}.legend span+span:before{background:var(--gold)}
+.bar{height:16px;background:#edf1ee;border-radius:4px;position:relative;margin:4px 0}.fill{position:absolute;height:100%;min-width:3px;background:var(--green);border-radius:4px;transition:width .14s,left .14s}.warn{background:var(--gold)}.axis{font:12px ui-monospace,monospace;color:var(--sub);margin-top:7px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.unit{background:#f3f6f3;border-radius:10px;padding:13px}.unit p{font-size:12px}.unit b{font-size:17px;display:block;margin:3px 0;line-height:1.5}.strong{font-weight:600;color:var(--ink);font-size:13px}.note{padding:10px 12px;background:var(--soft);border-radius:8px;color:#185851;font-size:13px;margin-top:12px}
+.inspector{margin-top:17px}.inspector p{font-size:13px;margin:6px 0}.files{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.files input{position:absolute;width:1px;height:1px;opacity:0;padding:0}.files button[disabled]{color:#74857d;cursor:default;background:#f2f5f3}
+code{background:#eef2ed;color:#205350;font:13px ui-monospace,monospace;padding:2px 5px;border-radius:4px}
+summary{font-weight:620;font-size:14px;cursor:pointer}.error{color:#963219!important}details+details{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}
+footer{margin-top:22px;font-size:12px;color:var(--sub)}[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.top{align-items:start;flex-direction:column}main{max-width:700px;padding:0 16px 20px}.top{padding:19px 0}.panel,.dark{padding:18px}.signature{font-size:12px}}
+@media(max-width:485px){.brand{font-size:11px;gap:5px}.brand svg{width:23px}.pill{font-size:11px}.panel,.dark{padding:16px}.inputs{gap:11px}.inputs label{font-size:12px}.stats{grid-template-columns:1fr}.num{font-size:15px}.meta{align-items:start;flex-wrap:wrap}.switch{gap:6px}.stepper button{padding:4px 5px}.dark h2{font-size:22px}}
+@media print{body{background:white}.files,.stepper,.switch{display:none}.dark{background:white!important;border:1px solid #888}.dark,.dark p,.stat{color:#172f35}.grid{grid-template-columns:1fr 1fr}}
+textarea{width:100%;resize:vertical;display:block;padding:10px;box-sizing:border-box;background:white;border:1px solid #c9d6d0;border-radius:8px;margin-top:8px;font:14px/1.55 ui-monospace,monospace;color:var(--ink)}textarea:focus-visible{outline:3px solid #76bca7}.inspector p{overflow-wrap:anywhere}button:disabled{cursor:default;opacity:.65}
+nav{display:flex;gap:4px;background:#e6ebe5;padding:5px;margin-top:19px;border-radius:12px;width:fit-content;max-width:100%}nav button{color:var(--sub);border:0;background:transparent;min-height:33px}nav button[aria-pressed=true]{color:var(--ink);box-shadow:0 1px 4px #10241a18;background:white} .dark button{color:var(--ink)}#familyCard button:disabled{color:var(--ink);opacity:.6} .tablebox{overflow-x:auto;max-height:395px;overflow-y:auto;margin-top:12px}.decisions{font-size:13px;width:100%;border-collapse:collapse}.decisions td,.decisions th{padding:9px 4px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}.decisions th{color:var(--sub);background:var(--soft);font-size:12px}.decisions td:nth-child(1){max-width:145px}.decisions td:nth-child(2){white-space:nowrap} #familyPane .grid>*{min-width:0}#familyPane .meta{flex-wrap:wrap} #familyCard h2{font-variant-numeric:tabular-nums}#familyStatus{line-height:1.4}
+@media(max-width:485px){nav{width:100%}nav button{padding:5px;flex:1;font-size:12px}.decisions{font-size:12px}.stepper button{min-height:38px}}
+@media print{nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32" fill="none"><rect fill="#073e40" width="32" height="32" rx="8"/><path d="M7 10h12M12 16h13M7 22h12" stroke="#9be2c2" stroke-width="2.7" stroke-linecap="round"/><circle cx="22" cy="10" r="1.5" fill="#fff"/><circle cx="9" cy="16" r="1.5" fill="#fff"/><circle cx="22" cy="22" r="1.5" fill="#fff"/></svg>Selection Only Moves the Trace</div><span class="pill">离线计算</span></header>
+<nav aria-label="审计任务"><button id="go-singlePane" aria-pressed="true">单个候选</button><button id="go-familyPane" aria-pressed="false">多个候选共查</button><button id="go-mixture" aria-pressed="false">只有分组汇总表</button></nav>
+<div id="singlePane">
+<div class="top"><div><h1>只看报警，会选错模型吗？</h1><p class="sub">比较旧模型 A 与候选 B。在同一批样本上，看两种排名能否反转。</p></div>
+<div class="switch"><select id="preset" aria-label="载入算例"><option value="email">邮件示例 · 需要补查</option><option value="sms">短信示例 · 可以排除</option><option value="flip">邮件示例 · 确定反转</option><option value="custom">自行输入</option></select><button id="reset">重置</button></div></div>
+<div class="grid">
+<section class="panel"><div class="meta"><h2>原始批次</h2><span class="small">旧报警均已核实 · 每条只计一次</span></div>
+<div class="inputs" id="base">
+<label>全部样本数 N<input id="n" type="number" min="1" step="1" inputmode="numeric"></label>
+<label>仅 B 报警的样本数 m<input id="m" type="number" min="0" step="1" inputmode="numeric"></label>
+<label>A 的报警数<input id="a" type="number" min="1" step="1" inputmode="numeric"></label>
+<label>B 的报警数<input id="b" type="number" min="1" step="1" inputmode="numeric"></label>
+<label>A 报警中真实为正的数量<input id="t" type="number" min="0" step="1" inputmode="numeric"></label>
+<label>双方都报警且真实为正的数量<input id="h" type="number" min="0" step="1" inputmode="numeric"></label>
+</div>
+<hr><div class="meta"><h2>补查进度</h2><span class="small">只填写 B 独有的报警</span></div>
+<div class="inputs">
+<label>已补查条数<input id="reviewed" type="number" min="0" step="1" value="0"></label>
+<label>其中真实为正的条数<input id="hits" type="number" min="0" step="1" value="0"></label>
+</div>
+<div class="stepper"><button id="add1">＋ 真报警</button><button id="add0">＋ 误报警</button><button id="clear">清空进度</button></div>
+<hr>
+<div class="meta"><label for="eps" class="strong">两项差距均须严格超过</label><div><input id="eps" type="number" value="0.5" min="0" max="99.99" step="0.01" style="width:88px"> <span class="small">百分点</span></div></div>
+</section>
+<section aria-label="判定结果">
+<div class="dark" id="status" aria-live="polite"><div class="meta"><span class="stat">全体可行真值 · 精确判定</span><span id="badge" class="tag"></span></div><h2 id="verdict"></h2><p id="why"></p></div>
+<div class="panel output" id="results">
+<div class="row"><h3>仅 B 报警中，最终有几条是真的</h3><strong id="possible" class="num"></strong></div>
+<div class="legend"><span>当前仍可能</span><span>会让排名反转</span></div>
+<div class="bar"><div id="actual" class="fill"></div></div><div class="bar"><div id="reverse" class="fill warn"></div></div>
+<div class="axis"><span>0</span><span id="window"></span><span id="total"></span></div>
+<hr><div class="meta"><h3>误差差距的可能范围</h3><span class="small">B 减 A · 负值有利于 B</span></div>
+<div class="stats"><div class="unit"><p>全批次错误率之差</p><b id="full"></b><p>包括误报和漏报 · 百分点</p></div><div class="unit"><p>报警中错误占比之差</p><b id="reported"></b><p>只看各自报警 · 百分点</p></div></div>
+<p class="note" id="decision"></p><p class="small" style="margin-top:13px">判定使用整数精确比较。区间端点保留两位小数。排除反转也可能意味着差距不足或平局。</p>
+</div></section></div>
+<section class="panel inspector">
+<details open><summary>用自己的报警名单计算</summary>
+<p>导入 UTF-8 CSV，每行一条样本，表头为 <code>id,ga,gb,truth</code>。两列报警标记用 0 或 1。旧报警的真值必填，其他留空。用随机编号代替姓名，保留未报警的行。文件只在本页内存中处理。</p>
+<div class="files"><label class="button">选择批次 CSV<input id="batch" type="file" accept=".csv,text/csv"></label><button id="sample">下载示例</button><button id="queue" disabled>导出待查名单</button><label class="button">载入补查结果<input id="followup" type="file" accept=".csv,text/csv"></label><button id="export">导出判定</button></div>
+<p id="feedback" role="status">支持批次中任意顺序的补查。重复、无效或缺失的旧报警标签会被拒绝。</p></details>
+<details><summary>何时能用，何时不适用</summary>
+<p>每个样本有同一份不会被报警改变的二元真值。报警就是预测为正，不报警就是预测为负。误报与漏报各计一次。若干预本身改变结果，先解决因果识别问题。</p>
+<p>报警中的错误占比等于 1 减精确率，分母为被报警的样本数。常说的假阳性率以真实负例总数为分母，用当前记录一般无法求出。工具比较两套模型的差距，不能恢复各自的绝对漏报率。</p>
+<p>如果是多选题、拒答或需要允许误判风险的随机抽查，请使用仓库中的 Python 工具。两种模型必须针对同一批样本，补查过程不能改变模型或重新筛选样本。</p>
+</details></section>
+</div>
+<section id="familyPane" hidden>
+<div class="top"><div><h1>一条复核，供多个候选共用</h1><p class="sub">每次选出能帮助最多未决比较的记录。只在所有剩余标签的取值都给出同一结论时停止。</p></div>
+<div class="switch"><button id="familyDemo">恢复算例</button><button id="familySample">下载模板</button></div></div>
+<div class="grid familygrid">
+<div class="panel">
+<h2>载入同一批次的报警记录</h2>
+<p class="sub">用 <code>id,ga,truth</code> 开头，之后每列放一个候选模型的报警标记。只给旧模型报警的记录填真值，其他留空。用随机编号代替姓名。</p>
+<div class="files"><label class="button">选择批次 CSV<input id="familyFile" type="file" accept=".csv,text/csv"></label><label class="button">恢复复核记录<input id="familyResume" type="file" accept=".json,application/json"></label></div>
+<hr>
+<p class="strong" id="familyName"></p>
+<div class="meta" style="margin-top:13px"><label for="familyEps" class="strong">两种差距均须严格超过</label><div><input type="number" id="familyEps" style="width:85px" min="0" max="99.99" step="0.01" value="0.5"> <span class="small">百分点</span></div></div>
+<div class="stats"><div class="unit"><p>已查 / 全部新报警（去重）</p><b id="familyCost"></b></div><div class="unit"><p>已确定的候选数</p><b id="familyFixed"></b></div></div>
+<p class="sub" id="familyStatus" role="status"></p>
+</div>
+<div>
+<div id="familyCard" class="dark" aria-live="polite">
+<div class="meta"><span class="stat" id="familyPrompt">下一条复核</span><span class="tag">确定性判断</span></div>
+<h2 id="familyNext" style="overflow-wrap:anywhere"></h2><p id="familyWhy"></p>
+<div class="stepper"><button id="familyYes">真实为正</button><button id="familyNo">真实为负</button><button id="familyUndo">撤回上条</button></div>
+</div>
+<div class="panel output">
+<h2>和旧模型 A 的比较</h2>
+<div class="tablebox"><table class="decisions"><thead><tr><th>候选</th><th>已知 / 新报警</th><th>结论</th></tr></thead><tbody id="familyRows"></tbody></table></div>
+<p class="small">“候选占优”表示只看报警会选候选，全批次却该选 A。“旧模型占优”方向相反。排除反转不能证明候选可以上线。</p>
+</div>
+</div></div>
+<div class="inspector panel"><h3>保存本次复核</h3><p>浏览器不会自动保存。离开前可导出复核记录，回来后载入同一批次、再恢复这份 JSON 记录和其中保存的门槛。恢复时会重放每一步，核查编号和顺序。</p>
+<div class="files"><button id="familyExport">导出复核记录</button><button id="familySummary">导出判定汇总</button></div>
+<p>页面按仍待判定的候选数排序，相同优先级按文件行序处理。顺序会改变工作量，不影响确定性结论。若要用随机抽查控制整组误判概率，请用命令行工具。在此页面，不要把抽样概率解释成结论的置信度。</p></div>
+</section>
+<section class="panel inspector" id="mixture" hidden>
+<details open><summary>只有分组汇总表？检查两套模型接到的题目是否不同</summary>
+<p>这一项单独计算，不使用上方报警数据。两套模型可能只回答了各自有把握的问题。只有各组作答数和总体答错数，也能判断至少一个共同组内的错误率要相差多少。</p>
+<div class="grid" style="margin-top:14px">
+<div><label class="strong" for="mixTable">每行填写组名、A 作答数、B 作答数</label>
+<textarea id="mixTable" rows="4" spellcheck="false">stratum,a,b
+disagree,202,169
+agree,706,739</textarea>
+<div class="inputs" style="margin-top:4px"><label>A 答错总数<input id="mixA" value="168" type="text" spellcheck="false"></label><label>B 答错总数<input id="mixB" value="200" type="text" spellcheck="false"></label></div>
+<p>支持区间，例如 <code>165..170</code>。在各自作答的样本中统计错题。分组须互斥、完整且采用相同定义。</p>
+<div class="files"><button id="mixReset">恢复问答算例</button><button id="mixExport">导出分组结果</button></div></div>
+<div class="unit" aria-live="polite" style="padding:18px"><p>至少一个共同组的错误率差距下界</p>
+<b id="mixValue" style="font-size:25px"></b><p class="strong" id="mixStory"></p>
+<hr><p id="mixCheck"></p><p>示例来自 CommonsenseQA 的 1,211 道题，按两个模型的原始选项是否一致分组。两者各发布 908 份答案。</p></div>
+</div><p>结论只针对给定分组，按可连续变化的组内错误率计算。下界为零时，数据不足以排除各组内错误率相同。组内题目难度仍可能不同，不能据此判断因果关系或整体能力。</p></details>
+</section>
+<footer class="row"><span>Leche684 · CC BY 4.0</span><span>本地审计 / 1.1</span></footer>
+</main>
+<script id="exact">
+"use strict";
+function readFamily(body){
+ const plain=body.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").replace(/\n+$/,"");
+ if(plain.length>6000000)throw Error("批次较大，请使用命令行工具。");
+ const fields=plain.split("\n",1)[0].split(","),names=fields.slice(3);
+ if(fields.slice(0,3).join(",")!=="id,ga,truth"||!names.length||new Set(fields).size!==fields.length||
+    !names.every(x=>/^[A-Za-z0-9_\u4e00-\u9fa5][A-Za-z0-9_.\u4e00-\u9fa5-]{0,38}$/.test(x)))
+  throw Error("前三列应为 id,ga,truth，后面每列用一个简短、不重复的模型名。");
+ if(names.length>120)throw Error("候选超过 120 个，请用命令行工具。");
+ const rows=parseFile(plain,fields.join(","));
+ if(rows.length*names.length>750000)throw Error("数据量较大，请改用命令行工具。");
+ const table=names.map(()=>({n:rows.length,a:0,b:0,t:0,h:0,m:0,hits:0,reviewed:0,bp:50}));
+ const items=[];
+ for(const row of rows){
+  const [id,x,y,...flags]=row;
+  if(!/^[01]$/.test(x)||(x==="0"?y!=="":!/^[01]$/.test(y))||!flags.every(f=>/^[01]$/.test(f)))
+    throw Error("标记须为 0 或 1，每条旧报警都须有真值，其他行的真值须留空。");
+  const applies=[];
+  flags.forEach((v,k)=>{
+   const obj=table[k];
+   obj.a+=+x;obj.b+=+v;obj.t+=+y;obj.h+=y*v;
+   if(x==="0"&&v==="1"){obj.m++;applies.push(k);}
+  });
+  if(applies.length)items.push({id,applies});
+ }
+ table.forEach(inspect);
+ return {names,items,table,byId:new Map(items.map(z=>[z.id,z]))};
+}
+function familyStep(model,labels,bp){
+ const base=model.table.map(t=>({...t,bp}));
+ const seen=new Set();
+ for(const [id,y] of labels){
+   if(!model.byId.has(id)||seen.has(id)||![0,1].includes(y))throw Error("无效或重复的复核记录。");
+   seen.add(id);
+   for(const i of model.byId.get(id).applies){
+     base[i].reviewed++;base[i].hits+=y;
+   }
+ }
+ const rows=base.map(b=>({...inspect(b),reviewed:b.reviewed,m:b.m}));
+ let next=null,helps=0;
+ const fixed=rows.filter(r=>r.outcome!==null).length;
+ if(fixed!==rows.length){
+   for(const item of model.items){
+     if(seen.has(item.id))continue;
+     let v=0;
+     for(const i of item.applies)v+=Number(rows[i].outcome===null);
+     if(v>helps){next=item.id;helps=v;}
+     if(v===rows.length-fixed)break;
+   }
+   if(next===null)throw Error("待查名单与判定不一致。");
+ }
+ return {rows,next,helps,fixed};
+}
+function composition(source,ea,eb){
+ const lines=source.trim().replace(/\r\n?/g,"\n").split("\n");
+ if(lines.length>50001)throw Error("表格过大，请改用命令行。");
+ if(lines[0]==="stratum,a,b")lines.shift();
+ const counts=[],seen=new Set();
+ let a=0n,b=0n;
+ for(const row of lines){
+  const fields=row.split(/[,，\t]/).map(s=>s.trim());
+  const [id,x,y]=fields;
+  if(fields.length!==3||!id||seen.has(id)||!/^\d{1,12}$/.test(x)||!/^\d{1,12}$/.test(y))throw Error("组名应唯一，每行含两个非负整数，最多 12 位。");
+  seen.add(id);
+  const p=BigInt(x),q=BigInt(y);a+=p;b+=q;
+  if(p&&q)counts.push([p,q]);
+ }
+ if(!a||!b)throw Error("两套模型的作答总数都应大于零。");
+ const range=(s,total)=>{
+  if(!/^\d{1,18}(?:\.\.\d{1,18})?$/.test(s))throw Error("答错总数用非负整数，或用两个点连接上下界。");
+  const pair=s.split("..").map(BigInt),l=pair[0],u=pair[1]??l;
+  if(l>u||u>total)throw Error("请核对上下界和对应的作答总数。");
+  return [l,u];
+ };
+ const [al,au]=range(ea,a),[bl,bu]=range(eb,b);
+ counts.sort(([x,y],[u,v])=>y*u<x*v?-1:y*u>x*v?1:0);
+ let tail=counts.reduce((s,p)=>s+p[0],0n),head=0n;
+ let best=0n,divisor=1n,sign=0;
+ for(const [x,y] of counts){
+  const d=head*x+tail*y;
+  for(const [s,cost] of [[1,(b-bl)*x+y*au],[-1,x*bu+y*(a-al)]]){
+   if((d-cost)*divisor>best*d){best=d-cost;divisor=d;sign=s;}
+  }
+  head+=y;tail-=x;
+ }
+ const gcd=(x,y)=>y?gcd(y,x%y):x,h=gcd(best,divisor);
+ return {bound:String(best/h)+"/"+String(divisor/h),sign,points:Number(best)*100/Number(divisor),
+          totals:[String(a),String(b)],shared:counts.length};
+}
+function inspect(x) {
+ const names=["n","a","b","t","h","m","reviewed","hits","bp"];
+ if (!names.every(k=>Number.isSafeInteger(x[k])&&x[k]>=0&&x[k]<=1e9))
+   throw Error("请填写非负整数，每项最多十亿。");
+ const {n,a,b,t,h,m,reviewed:h0,hits:j,bp}=x;
+ if (!(a>0&&b>0&&m<=b&&a+m<=n)) throw Error("两套系统都需有报警。旧报警数加上 B 独有报警数不能超过总数。");
+ if (!(h<=b-m&&h<=t&&t-h<=a-b+m)) throw Error("请核对重叠样本。双方都报警的数量等于 B 的报警数减去仅 B 报警的数量。");
+ if (j>h0||h0>m) throw Error("补查中的真报警数须不超过已查数，已查数须不超过 B 独有报警数。");
+ if (bp>=10000) throw Error("差距门槛必须小于 100 个百分点。");
+ const [N,A,B,T,H,Q]=[n,a,b,t,h,bp].map(BigInt);
+ const f=k=>B-A-2n*(H+BigInt(k)-T);
+ const r=k=>B*T-A*(H+BigInt(k));
+ function first(pred){
+   let l=0,u=m+1;
+   while(l<u){const mid=Math.floor((l+u)/2);if(pred(mid))u=mid;else l=mid+1;}
+   return l;
+ }
+ let low=first(k=>10000n*r(k)<-Q*A*B),high=first(k=>10000n*f(k)<=Q*N)-1,direction=1;
+ if(low>high){low=first(k=>10000n*f(k)<-Q*N);high=first(k=>10000n*r(k)<=Q*A*B)-1;direction=-1;}
+ const last=j+m-h0;
+ const interval=low<=high?[low,high]:[];
+ const outcome=(!interval.length||last<low||high<j)?0:(j>=low&&last<=high?direction:null);
+ return {outcome,interval,possible:[j,last],direction:interval.length?direction:0,
+  full:[last,j].map(k=>Number(f(k))/n),reported:[last,j].map(k=>Number(r(k))/Number(A*B))};
+}
+function parseFile(s,header) {
+ if(s.length>12000000)throw Error("文件较大，请使用命令行工具。");
+ s=s.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").replace(/\n+$/,"");
+ const lines=s.split("\n");
+ if(lines.shift()!==header)throw Error("表头必须为 "+header);
+ const seen=new Set();
+ return lines.map((line,i)=>{
+  const fields=line.split(",");
+  const id=fields[0];
+  if(fields.length!==header.split(",").length||!/^([A-Za-z0-9_][A-Za-z0-9_.-]{0,79})$/.test(id)||seen.has(id))
+    throw Error("第 "+(i+2)+" 行列数或 ID 无效。使用不重复的字母、数字、下划线编号，内部允许点和短横线。");
+  seen.add(id);return fields;
+ });
+}
+function parseBatch(s){
+ const rows=parseFile(s,"id,ga,gb,truth");
+ let a=0,b=0,t=0,h=0;const ids=[];
+ for(const [id,x,y,z] of rows){
+   if(!/^[01]$/.test(x)||!/^[01]$/.test(y)||(x==="1"?!/^[01]$/.test(z):z!==""))
+    throw Error("报警标记只能为 0 或 1。仅旧报警行应有真值。");
+   a+=Number(x);b+=Number(y);t+=Number(z);h+=Number(z)*Number(y);
+   if(x==="0"&&y==="1")ids.push(id);
+ }
+ const record={n:rows.length,a,b,t,h,m:ids.length,reviewed:0,hits:0,bp:50};
+ inspect(record);return {record,ids};
+}
+function parseFollowup(s,ids){
+ const rows=parseFile(s,"id,truth"),ref=new Set(ids);
+ let n=0,j=0;
+ for(const [id,v] of rows){
+  if(!ref.has(id)||!/^([01])?$/.test(v))throw Error("名单有非 B 独有的 ID 或无效标签。");
+  if(v!==""){n++;j+=Number(v);}
+ }
+ return [n,j];
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const inputs=["n","a","b","t","h","m","reviewed","hits"];
+const presets={email:[1721,687,726,639,636,47],sms:[2059,234,246,228,228,13],flip:[1721,687,607,639,584,3]};
+let pending=null;
+function text(id,s){$(id).textContent=s;}
+function note(s,err=false){text("feedback",s);$("feedback").classList.toggle("error",err);}
+function read(){
+ const x={};
+ for(const id of inputs) x[id]=$(id).value===""?NaN:Number($(id).value);
+ const eps=$("eps").value;
+ if(!/^(?:\d+|\d*\.\d{1,2})$/.test(eps))throw Error("门槛请输入 0 至 99.99 的数值，最多两位小数。");
+ x.bp=Math.round(100*Number(eps));
+ return x;
+}
+function span(nums){return nums.length?nums[0]===nums[1]?String(nums[0]):nums.join(" 至 "):"无";}
+function percent(nums){return [...new Set(nums.map(v=> (v>0?"+":"")+(v*100).toFixed(2)))].join(" 至 ");}
+function draw(id,iv,m){
+ $(id).hidden=!iv.length;
+ if(iv.length){
+   $(id).style.left=(100*iv[0]/(m+1))+"%";
+   $(id).style.width=(100*(1+iv[1]-iv[0])/(m+1))+"%";
+ }
+}
+function render(){
+ try{
+  const x=read(),v=inspect(x);
+  $("results").hidden=false;$("export").disabled=false;
+  const rem=x.m-x.reviewed;
+  const yes=v.outcome!==0&&v.outcome!==null;
+  $("status").dataset.state=v.outcome===null?"unknown":yes?"yes":"no";
+  text("badge",v.outcome===null?"仍需核查":"可停止");
+  text("verdict",v.outcome===null?"证据不足，暂不能定论":yes?"两种排名一定反转":"可排除门槛以上的反转");
+  const arm=v.direction===1?"B":"A";
+  const desc=arm+" 的报警中错误占比更低，全批次错误率却更高。";
+  text("why",v.outcome===null?"如果最终真报警数在 "+span(v.interval)+" 条，"+desc:
+       yes?desc:"在当前已知条件下，无论其余标签如何，两项差距都不可能同时超过门槛且方向相反。");
+  text("possible",span(v.possible));draw("actual",v.possible,x.m);draw("reverse",v.interval,x.m);
+  text("window",v.interval.length?"反转条件 · "+span(v.interval)+" 条":"不存在满足条件的整数");
+  text("total",String(x.m));
+  text("full",percent(v.full));text("reported",percent(v.reported));
+  text("decision",v.outcome===null?"仅 B 报警的 "+x.m+" 条中，还剩 "+rem+" 条未核查。每补查一条，都能缩小范围。":
+       "只为判断排名是否反转，可以跳过剩余的 "+rem+" 条。其他审计目标可能需要更多标签。");
+  $("queue").disabled=!pending;
+  $("add1").disabled=$("add0").disabled=!rem;
+  $("clear").disabled=!x.reviewed;
+ }catch(e){
+  $("status").dataset.state="error";text("badge","请检查");text("verdict","暂时无法判定");text("why",e.message);
+  $("results").hidden=true;$("queue").disabled=$("export").disabled=true;
+  $("clear").disabled=false;
+ }
+}
+function clearFiles(){
+ if(pending)note("已解除原批次关联。要按编号核查，请重新载入名单。");
+ pending=null;$("batch").value=$("followup").value="";
+}
+function load(x){inputs.forEach((id,i)=>{$(id).value=x[i]??0;});$("eps").value="0.5";render();}
+function reset(){
+ clearFiles();if($("preset").value==="custom") $("preset").value="email";
+ load(presets[$("preset").value]);note("载入公开数据重放算例，已隐藏补查真值。");
+}
+$("preset").onchange=()=>{if($("preset").value!=="custom")reset();};
+$("reset").onclick=reset;
+$("base").oninput=()=>{$("preset").value="custom";clearFiles();render();};
+for(const k of ["reviewed","hits","eps"])$(k).oninput=render;
+$("clear").onclick=()=>{$("reviewed").value=$("hits").value=0;render();};
+for(const y of [0,1])$("add"+y).onclick=()=>{
+ if($("results").hidden)return;
+ $("reviewed").value=Number($("reviewed").value)+1;
+ $("hits").value=Number($("hits").value)+y;render();
+};
+function save(name,content,mime="text/csv"){
+ const url=URL.createObjectURL(new Blob([content],{type:mime+";charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$("sample").onclick=()=>save("example-alerts.csv","id,ga,gb,truth\nm01,1,1,1\nm02,1,1,1\nm03,1,0,1\nm04,1,0,1\nm05,0,1,\nm06,0,1,\nm07,0,1,\nm08,0,1,\nm09,0,1,\nm10,0,1,\nm11,0,0,\nm12,0,0,\n");
+$("queue").onclick=()=>{if(pending)save("new-alerts.csv","id,truth\n"+pending.map(k=>k+",\n").join(""));};
+$("export").onclick=()=>{const v=read();save("audit.json",JSON.stringify({version:"1.1",scope:"binary alerts, B minus A",margin_unit:"basis points",counts:v,result:inspect(v)},null,2),"application/json");};
+for(const kind of ["batch","followup"])$(kind).onchange=async ev=>{
+ const file=ev.target.files[0];if(!file)return;
+ try{
+  if(file.size>12000000)throw Error("文件较大，请使用命令行工具。");
+  const source=await file.text();
+  if(kind==="batch"){
+   const {record,ids}=parseBatch(source);
+   pending=ids;$("preset").value="custom";load(inputs.map(k=>record[k]));
+   note("已读入 "+record.n+" 条，B 独有 "+ids.length+" 条。导出的是完整 B 独有名单，补查结果表头为 id,truth。");
+  }else{
+   if(!pending)throw Error("请先导入自己的批次。");
+   const [n,h]=parseFollowup(source,pending);
+   $("reviewed").value=n;$("hits").value=h;render();note("已用文件中 "+n+" 个有效真值替换进度。请每次导入累计补查结果。");
+  }
+ }catch(e){note("未载入，保留上次有效输入。"+e.message,true);}
+ ev.target.value="";
+};
+const familyExample="id,ga,truth,candidate_a,candidate_b,candidate_c\nm01,1,1,1,1,1\nm02,1,1,1,1,1\nm03,1,1,0,0,0\nm04,1,1,0,0,0\nm05,0,,1,1,0\nm06,0,,1,1,1\nm07,0,,1,1,1\nm08,0,,1,1,1\nm09,0,,1,1,1\nm10,0,,1,0,1\nm11,0,,0,0,0\nm12,0,,0,0,0\n";
+let familyRaw=familyExample,familyModel=readFamily(familyRaw),historyRows=[],currentStage=null;
+function showGroup(page){
+ for(const p of ["singlePane","familyPane","mixture"]){
+   $(p).hidden=p!==page;
+   $("go-"+p).setAttribute("aria-pressed",String(p===page));
+ }
+}
+for(const btn of document.querySelectorAll("nav button"))btn.onclick=()=>showGroup(btn.id.slice(3));
+function messageFamily(s,fail=false){
+ text("familyStatus",s);$("familyStatus").classList.toggle("error",fail);
+}
+function familyMargin(){
+ const s=$("familyEps").value;
+ if(!/^(?:\d+|\d*\.\d{1,2})$/.test(s)||Number(s)>=100)throw Error("门槛范围 0 至 99.99 个百分点。");
+ return Math.round(100*Number(s));
+}
+function renderFamily(){
+ $("familyRows").replaceChildren();
+ $("familyEps").disabled=!!historyRows.length;
+ $("familyUndo").disabled=!historyRows.length;
+ text("familyCost",historyRows.length+" / "+familyModel.items.length);
+ try{
+   const stage=familyStep(familyModel,historyRows,familyMargin());
+   currentStage=stage;
+   text("familyFixed",stage.fixed+" / "+stage.rows.length);
+   const end=stage.next===null;
+   $("familyCard").dataset.state=end?"no":"unknown";
+   $("familyYes").disabled=$("familyNo").disabled=end;
+   $("familySummary").disabled=$("familyExport").disabled=false;
+   text("familyPrompt",end?"本次判定完成":"下一条复核 · 编号");
+   text("familyNext",end?"全部候选已确定":stage.next);
+   text("familyWhy",end?"只为核查排名是否反转，可以跳过余下 "+(familyModel.items.length-historyRows.length)+" 条。":
+     "这条记录能帮助 "+stage.helps+" 个仍未确定的候选。请查阅独立真值，选择实际类别。");
+   stage.rows.forEach((row,i)=>{
+     const tr=document.createElement("tr");
+     const title=row.outcome===null?"还需复核":row.outcome===0?"已排除":row.outcome===1?"反转 · 候选占优":"反转 · 旧模型占优";
+     for(const item of [familyModel.names[i],row.reviewed+" / "+row.m,title]){
+       const td=document.createElement("td");td.textContent=item;tr.append(td);
+     }
+     if(row.outcome)tr.lastChild.className="error";
+     $("familyRows").append(tr);
+   });
+ }catch(err){
+   currentStage=null;
+   $("familySummary").disabled=$("familyExport").disabled=$("familyYes").disabled=$("familyNo").disabled=true;
+   text("familyNext","请检查输入");text("familyWhy",err.message);text("familyFixed","—");
+ }
+}
+function newFamily(s,example=false){
+ const v=readFamily(s);
+ if(historyRows.length&&!confirm("替换当前批次会清空复核进度。已导出需要的记录吗？"))return;
+ familyRaw=s;familyModel=v;historyRows=[];$("familyEps").value="0.5";
+ text("familyName",(example?"教学算例":"已载入本地文件")+" · "+v.table[0].n+" 条记录，"+v.names.length+" 个候选");
+ messageFamily(example?"这是合成示例，点击右侧按钮即可试用。":"复核后门槛将锁定，撤回全部复核可重新设定。");
+ renderFamily();
+}
+$("familyDemo").onclick=()=>newFamily(familyExample,true);
+$("familySample").onclick=()=>save("family-example.csv",familyExample);
+$("familyEps").oninput=renderFamily;
+for(const y of [0,1])$(y?"familyYes":"familyNo").onclick=()=>{
+ if(currentStage?.next){historyRows.push([currentStage.next,y]);renderFamily();messageFamily("已记录本条复核结果，离开前请导出。");}
+};
+$("familyUndo").onclick=()=>{historyRows.pop();renderFamily();messageFamily("已撤回最近一条复核。");};
+async function batchSHA(s){
+ if(!globalThis.crypto?.subtle)throw Error("此浏览器不支持本地校验，请用近期版本的浏览器直接打开文件。");
+ const bytes=new TextEncoder().encode(s.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n").replace(/\n+$/,""));
+ const hash=await crypto.subtle.digest("SHA-256",bytes);
+ return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+$("familyExport").onclick=async()=>{
+ try{
+   const s=familyRaw,record={version:"family-1.1",bp:familyMargin(),reviews:historyRows.slice()};
+   record.batch=await batchSHA(s);
+   save("family-reviews.json",JSON.stringify(record,null,2),"application/json");
+ }catch(err){messageFamily(err.message,true);}
+};
+$("familySummary").onclick=()=>save("family-results.json",JSON.stringify({version:"1.1",scope:"paired binary alerts",policy:"live, ties by row",margin_bp:familyMargin(),cost:historyRows.length,models:familyModel.names,rows:currentStage.rows},null,2),"application/json");
+for(const kind of ["familyFile","familyResume"])$(kind).onchange=async ev=>{
+ const file=ev.target.files[0];if(!file)return;
+ try{
+   if(file.size>6000000)throw Error("文件过大，请使用命令行工具。");
+   const body=await file.text();
+   if(kind==="familyFile")newFamily(body);
+   else{
+     const doc=JSON.parse(body),s=familyRaw;
+     if(doc.version!=="family-1.1"||doc.batch!==await batchSHA(s)||s!==familyRaw||!Number.isInteger(doc.bp)||doc.bp<0||doc.bp>=10000)
+        throw Error("记录与原批次不匹配，请先载入原始名单。");
+     if(!Array.isArray(doc.reviews)||doc.reviews.length>familyModel.items.length)throw Error("不合法的复核记录。");
+     const fresh=[];
+     for(const row of doc.reviews){
+       if(!Array.isArray(row)||row.length!==2||typeof row[0]!=="string"||![0,1].includes(row[1])||familyStep(familyModel,fresh,doc.bp).next!==row[0])
+         throw Error("记录顺序或标签无效。");
+       fresh.push(row);
+     }
+     if(historyRows.length&&!confirm("恢复记录将覆盖当前进度。继续吗？"))return;
+     historyRows=fresh;$("familyEps").value=String(doc.bp/100);
+     renderFamily();messageFamily("批次校验成功，已恢复 "+fresh.length+" 条复核和保存时的门槛。");
+   }
+ }catch(err){messageFamily("载入失败。"+err.message,true);}
+ finally{ev.target.value="";}
+};
+newFamily(familyExample,true);
+
+function readMix(){
+ const source=$("mixTable").value,ea=$("mixA").value.trim(),eb=$("mixB").value.trim();
+ return {source,ea,eb,result:composition(source,ea,eb)};
+}
+function renderMix(){
+ try{
+   const v=readMix().result;
+   $("mixExport").disabled=false;
+   text("mixValue", (v.points>0&&v.points<0.001?"低于 0.001":v.points.toFixed(3))+" 个百分点");
+   text("mixStory",v.sign?"至少有一组里，"+(v.sign===1?"B":"A")+" 的错误率更高。仅靠各组作答比例变化无法解释全部差距。":
+     (v.shared?"当前汇总值允许所有共同组内的错误率相同。":"没有双方都作答的分组，无法比较组内差距。"));
+   text("mixCheck","A 共答 "+v.totals[0]+" 条，B 共答 "+v.totals[1]+" 条。共同组 "+v.shared+" 个。下界精确值为 "+v.bound+"，上面按百分点四舍五入。");
+ }catch(e){
+   $("mixExport").disabled=true;text("mixValue","请检查输入");text("mixStory",e.message);text("mixCheck","");
+ }
+}
+for(const k of ["mixTable","mixA","mixB"])$(k).oninput=renderMix;
+$("mixReset").onclick=()=>{for(const k of ["mixTable","mixA","mixB"])$(k).value=$(k).defaultValue;renderMix();};
+$("mixExport").onclick=()=>save("strata.json",JSON.stringify(readMix(),null,2),"application/json");
+renderMix();
+reset();
+</script>
+</body></html>

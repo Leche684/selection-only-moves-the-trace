@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite this GitHub edition using the project author's handle and commit hash."
+title: "Selection Only Moves the Trace: Auditing Model Ranking Reversals with Missing Labels"
+authors:
+  - name: "Leche684"
+version: "1.1"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/Leche684/selection-only-moves-the-trace"
