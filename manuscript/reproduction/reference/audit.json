@@ -1,0 +1,29 @@
+{
+  "confounded": [
+    "0",
+    "1/4",
+    "0",
+    "0",
+    "0"
+  ],
+  "counts": {
+    "arbitrary": 3876,
+    "sharp_nontrivial": 800,
+    "structured": 3125,
+    "unadjusted_extension_fails": 428
+  },
+  "order": [
+    "SX",
+    "SH",
+    "AG",
+    "signed_gate",
+    "residual"
+  ],
+  "sharp": [
+    "0",
+    "1/80",
+    "1/40",
+    "0",
+    "1/80"
+  ]
+}
