@@ -1,0 +1,46 @@
+\section{Where the sign changes}\label{sec:examples}
+
+\paragraph{Feedback alone can reverse the sign.}
+In this section $(Z',L')$ are conditionally independent given $(e,z)$. First take $M=1$, $G=1$, $D=.225$ and
+\[
+ (\ell_{00},\ell_{10},\ell_{01},\ell_{11})=(.15,.35,.65,.75),\qquad
+ (p_{00},p_{01},c_0,c_1)=(.2,.6,0,r).
+\]
+Both immediate demand increments stay fixed at $.20$ and $.10$. Yet $A_0A_1(V_1-V_0)=-.06+.5r$, so the sign reverses at $r=.12$. Table~\ref{tab:examples} reports certified examples. The cost differences across rows compare different environments. They do not measure the effect of deleting a covariance in a fixed environment.
+
+\begin{table}[ht]
+\centering\small
+\caption{Persistent demand with one extra bit. Values are rounded except for the downward-rounded excess-cost guarantee $g_0$ in bits per period.}\label{tab:examples}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$r$ & $d_0^*$ & $d_1^*$ & $S^*$ & $\RF$ & $g_0$ lower bound\\
+\midrule
+0 & .22094619 & .23310762 & $+.0025951753$ & .58483898 & .0000682801\\
+.12 & .22500000 & .22500000 & $0$ & .59247384 & 0\\
+.24 & .22981509 & .21662149 & $-.0028872686$ & .60054711 & .0000675041\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A gated example at a fixed budget.}
+Take $M=4$, $D=.26$, $b=.8$, $v=.8(1-\bit(.2))$, the same transition parameters with $0\le r\le.12$, and demand probabilities $(.05,.60,.30,.825)$ in the order above. Here $A_0A_1(V_1-V_0)=-.015+.25r$. At price zero, $t_0=2.2$ and
+\[
+ t_1-t_0=\frac{-.06+r}{.6-r\bar d}.
+\]
+The denominator is at least $.48$, so $2<t_z<2.5$. Since $2^{2.5}<6$, both errors lie in $(1/7,1/5)$ and the zero price is feasible. Thus
+\[
+ 1-\bit(1/5)< f(p)<1-\bit(1/7)<1.6(1-\bit(1/5)).
+\]
+The last inequality reduces to $6^{150}5^{280}<2^{553}7^{175}$. Hence $U_*/2<v<bU_*$. The gated sign is forced positive below $r=.06$ and negative above it. At equality all optimal limits are zero. The threshold differs from the first example because the demand table changed.
+
+\paragraph{Why fairness matters.}
+In the first row of Table~\ref{tab:examples} replace the fair bit by an independent Bernoulli bit of parameter $p_0=.1<D$. Mode transitions are independent of error. At conditional error $d$, coding the task contributes at least $\max\{0,\bit(p_0)-\bit(d)\}$ by conditioning on the mode and the entropy of the error. For $d<p_0$ this is at least $\bit'(p_0)(p_0-d)$ with $\bit'(p_0)=\log_2 9>b_z$. For $d\ge p_0$, $b_zd\ge b_zp_0$. Therefore the sum of task information and incremental demand is at least $b_zp_0$ at each mode. Baseline demand is policy independent in expectation. Telescoping demand as in \eqref{eq:slack}, always predicting zero and sending only $B$ attains the bound. The covariance is zero although $A_0A_1(V_1-V_0)=-.06$. Bias of the task alone need not reveal the mode in the paid message.
+
+\paragraph{Why orientation matters.}
+In the same fair example call the physical mode $W$ and let an independent fair context bit $C$ be public. Record the mode as $Z=W\oplus C$, with a fresh $C$ each period. Conditional on the record, mode use is related by a bijection, so its information value is unchanged. For a protocol ignoring $C$ in physical coordinates the two signed covariances cancel. If the gate is always open, $\AG=0$ as well. The controlled kernel in the new labels depends on context. This example invalidates the unconditional use of a common sign across differently oriented subpopulations.
+
+\section{What to keep in an audit log}
+Keep rejected cases and record the true task and the mode under consistent labels. In this model the reporting decision can retain the very association that disappears from reported errors. Without mode labels, the bounds do not by themselves identify that association. They neither establish strategic intent nor predict the effect of repairing a trained model. The optimal policy above $V_{\max}(b)$ and estimation from incomplete logs remain open.
+
+\paragraph{Research disclosure.}
+The author formulated the research questions and directed the study. ChatGPT assisted with mathematical derivations, counterexample searches, literature checks, code, and manuscript preparation. Gemini provided critical feedback. The examples are mathematical constructions. The accompanying programs verify specified finite calculations. This preprint has not been peer reviewed.

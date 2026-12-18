@@ -1,0 +1,39 @@
+\section{Reproducibility and finite checks}\label{app:verify}
+
+\subsection{Rational enclosures for the persistent examples}
+
+Use $\Xi=A_0A_1(V_1-V_0)$ as in Appendix~\ref{app:ext}. For Table~\ref{tab:examples}, imposing the active budget and balance first gives, for $d=d_1^*$,
+\[
+ w_1=.2/(.6-rd),\qquad x=d_0^*=\frac{D(.6-rd)-.2d}{.4-rd}.
+\]
+Since $\psi(t)=\log_2(1-d(t))$, eliminating the price and $\theta$ gives
+\[
+ (x/d)^{30}[(1-d)/(1-x)]^{50(.6-r)}=2^{50\Xi}.
+\]
+All exponents are integers for these three rows. Here $x'(d)=-.2(.4-rD)/(.4-rd)^2<0$. Both ratios on the left decrease strictly on $[1/8,3/8]$ and the exact endpoint signs bracket the solution. Use 64 rational bisections. The resulting $x<1/3$ yields $\lambda=\log_2((1-x)/x)-.2>0$. Recovering $\theta$ from the difference equation verifies the active regime. To enclose entropy, scale by powers of two into $[1,2]$, sum 25 terms of the atanh series, and bound the omitted positive tail by $2z^{51}/[51(1-z^2)]$.
+
+For each length-$n$ word $u$ let $M_u$ be its matrix product and $f_0(x,y)=xy/(x+y)$ with $f_0(0,0)=0$. The invariant uncertainty obeys
+\[
+ \sum_{u,i}w_i f_0((M_u)_{i,\cdot})
+ \ \le\ \int p(1-p)\,d\Pi\ \le\ \sum_u f_0(wM_u).
+\]
+Indeed for a random invariant start $\pi$, the middle expression is $\sum_u\E f_0(\pi M_u)$ by homogeneity. Concavity gives the right inequality by replacing $\pi$ by its mean, and the left by mixing the pure starts inside each term. Concavity follows, for example, from the negative semidefinite Hessian $-2(y,-x)^\top(y,-x)/(x+y)^3$ on the positive quadrant and continuity. Monotonicity in each argument permits outward integer rounding at denominator $10^{37}$ through all products. At $n=15$ all 32,768 words per case are included. This is a bracket for the invariant quantity, with no simulation burn-in. For the first and last rows the resulting score intervals are
+\[
+ [ .0025951752665, .0025951752666],\qquad
+ [-.0028872685691,-.0028872685690].
+\]
+
+\subsection{Independent checks of the two audits}
+
+The separate script \path{audit.py} constructs the joint law from $Z,X,e$ and a gate with $\PP(G=1\mid U=i)=2q_i$. Direct sums over pairs of observations in each stratum implement the identity
+\[
+ m\Cov(A,B\mid\text{stratum})
+ =\frac{1}{2m}\sum_{i,j}w_iw_j(A_i-A_j)(B_i-B_j),
+\]
+where $m=\sum_i w_i$ and a zero-mass stratum contributes zero. This implementation uses neither the determinant nor the gate formula as an estimator. It checks $p,d_0,d_1\in\{1,\ldots,5\}/6$ and $q_0,q_1\in\{0,\ldots,4\}/8$. Of 3,125 structured tables, 800 have $\SX=0$ but $\SH\ne0$. Every such table has $\AG=2|\SH|$. These are local probability laws, not 3,125 solved dynamic systems.
+
+We further enumerate all $\binom{19}{4}=3876$ empirical distributions of four observations on the 16 binary atoms $(X,Z,e,G)$. All satisfy \eqref{eq:center}. Exactly 428 violate $|\SX|+\AG/2\ge|\SH|$ without the structural hypotheses. The count depends on this enumeration and carries no population-frequency interpretation. The script includes the confounded two-atom example, the signed-gate cancellation case and opposite-orientation public contexts.
+
+\subsection{Files, assumptions and exclusions}
+
+From the manuscript directory run \texttt{python3 -B reproduce.py}. The driver builds certificates in a disposable working directory, compares rational endpoints and checks stored results. The full check needs Python 3.9 or later, a C++17 compiler with signed 128-bit products, arithmetic right shift and UBSan. The Python-only check covers the audit and persistent examples. The script \path{persistent.py} additionally checks 196,608 rational substitutions in \eqref{eq:eliminate}, both sharp TV examples and the entropy inequality for four demand bits. The four-state diagnostic direction checks use floating point only as a cross-check. Proof-critical comparisons use the interval programs and rational endpoints. The supplementary search record itemizes prior work and the limits of the priority assessment. The proofs are human-readable derivations with finite program certificates, without proof-assistant verification.

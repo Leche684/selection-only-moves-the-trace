@@ -1,0 +1,136 @@
+\section{What survives selective reporting?}\label{sec:gate}
+
+We now let the system withhold predictions. The gate may report at most a fraction $b$ of cases on average. Reported cases must deliver at least $v$ bits of \emph{readout} per incoming case. This score measures the reduction from one bit of uncertainty about the task after seeing the prediction and the rest of the log. Both requirements hold at each date.
+\begin{equation}\label{eq:gate}
+ \E G\le b,\qquad
+ \E[G(1-\bit(\PP(e=1\mid H^+)))]\ge v,\qquad
+ 1/2\le b\le1,\quad 0\le v<b.
+\end{equation}
+Delete the redundant cap at $b=1$. Denote the J optimum by $\RG$. Revealing the state, predicting correctly and opening with probability strictly between $v$ and $b$ gives uniform slack.
+Even a confidently wrong prediction can yield high readout, which is why we keep the error budget.
+
+Let $g(p)$ be the chance of reporting at belief $p$. At the original optimum the readout per report, its unrestricted mean and the maximum readout under the cap are
+\[
+ f(p)=1-\bit(d_0^*+p\delta),\quad U_*=\int f\,d\Pi,\quad
+ V_{\max}(b)=\max_{0\le g\le1,\ \int g\,d\Pi\le b}\int gf\,d\Pi.
+\]
+To attain the maximum, report the fraction $b$ of cases with highest $f$, randomizing at ties. Indeed, for a threshold between accepted and rejected values, moving any reporting mass from above to below it cannot help. Equivalently, $gf\le tg+(f-t)_+$ with equality for this rule at the threshold $t$. Constant reporting gives $V_{\max}(b)\ge bU_*$. Write $\cG$ for the measurable functions obeying the cap and $0\le g\le1$ that also satisfy $\int gf\,d\Pi\ge v$.
+
+\begin{theorem}[Complete optimal audit interval]\label{thm:gate}
+We have $\RG=\RF$ exactly when $v\le V_{\max}(b)$. In this range, the set of all subsequential limits of $\overline S_{X,T}$ under information-optimal protocols is
+\begin{equation}\label{eq:face}
+ \boxed{\displaystyle
+ \delta\left[
+ \min_{g\in\cG}\int a(p)(2g(p)-1)_+\,d\Pi,\
+ \max_{g\in\cG}\int a(p)g(p)\,d\Pi
+ \right].}
+\end{equation}
+Multiplication by negative $\delta$ reverses endpoints. Every point is attainable as a limit. There is a common nonzero sign bounded away from zero for all sufficiently near-optimal protocols if and only if
+\begin{equation}\label{eq:threshold}
+ V_0\ne V_1\quad\text{and}\quad v> U_*/2.
+\end{equation}
+The sign is $\sgn(V_0-V_1)$. For $\delta\ne0$ every optimal protocol satisfies
+$\liminf_T\sgn(\delta)\overline S_{X,T}\ge 2\chi_{\min}|\delta|(v-U_*/2)_+$.
+When $v>V_{\max}(b)$, the cost increases strictly and \eqref{eq:face} makes no prediction about the new optimum.
+\end{theorem}
+\noindent The half in the threshold refers to \emph{readout}. At the unrestricted optimum, reporting only predictions of one delivers half the unrestricted readout. Above that level such a cost-minimizing invariant rule must sometimes report both predictions at the same public history, so errors can vary even after the task is fixed.
+
+\begin{proof}
+If the costs coincide, every optimal invariant occupation for the gated problem attains the ungated lower bound. The residuals in \eqref{eq:slack} vanish, so \eqref{eq:equal} holds with the gate included. Thus $(U,G)$ is independent of $Z$ given $H^-$. For each mode,
+\[
+ 1/2=d_z^*+(1-2d_z^*)\PP(U=1\mid H^-).
+\]
+Both modes have positive posterior and at least one error rate differs from $1/2$, by the budget. Hence the prediction is fair. The posterior error after a message is $(1-p)d_0^*+pd_1^*$, and the invariant prior law remains $\Pi$. With $g_H=\PP(G=1\mid H^-)$ we therefore have $g(p)=\E[g_H\mid p]\in\cG$.
+Conversely, any such $g$ is implementable by opening independently of $U$ at probability $g(p)$ while sending $(B,U)$ as before. One obtains an invariant experiment by sampling a stationary filter and one transition, thereby fixing the joint law of $(p,L)$, then using the corresponding conditional law of $(Z,X,B)$. The gate leaves this law invariant. Theorem~\ref{thm:entry} handles the initial law. Compact attainment proves strict increase when $\cG$ is empty.
+
+At a fixed pre-message history set $q_i=\PP(U=i,G=1\mid H^-)$, $i=0,1$, so $q_i\le1/2$ and $q_0+q_1=g_H$. For $X=x,G=1$ the unnormalized table is
+\[
+\begin{array}{c|cc}
+ & Z=0 & Z=1\\ \hline
+ e=0 &(1-p)q_x(1-d_0^*)&p q_x(1-d_1^*)\\
+ e=1 &(1-p)q_{1-x}d_0^*&p q_{1-x}d_1^*
+\end{array}.
+\]
+The determinant is $a(p)q_0q_1\delta$. Divide it by the table mass $m_x$ to obtain the mass times covariance. With $d=(1-p)d_0^*+pd_1^*$ we have
+\[
+ m_0m_1=d(1-d)g_H^2+(1-2d)^2q_0q_1,
+ \qquad s_X(H^-)=\delta a(p)\frac{g_H q_0q_1}{m_0m_1}.
+\]
+The local score $s_X$ is zero when $g_H=0$. Otherwise $0<d<1$ ensures both masses are positive. At fixed $g_H$ the fraction increases with $q_0q_1$ and is at most $g_H$, attained at equal $q_i$. Since $q_0q_1\ge(g_H-1/2)_+/2$ and $m_0m_1\le g_H^2/4$, the fraction is at least $(2g_H-1)_+$. Jensen's inequality conditional on $p$ now gives the two bounds in \eqref{eq:face}.
+
+\begin{figure}[tb]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(390,134)
+\put(26,19){\color{muted}\line(1,0){180}}\put(26,19){\color{muted}\line(0,1){100}}
+\put(26,19){\color{ink}\linethickness{1.2pt}\qbezier(0,0)(90,50)(180,100)}
+\put(26,19){\color{teal}\linethickness{1.7pt}\line(1,0){90}}
+\put(116,19){\color{teal}\linethickness{1.7pt}\qbezier(0,0)(45,50)(90,100)}
+\put(26,19){\circle*{4}}\put(116,19){\color{teal}\circle*{5}}\put(206,119){\circle*{4}}
+\put(14,15){\small $0$}\put(11,115){\small $1$}\put(105,4){\small $1/2$}\put(201,4){\small $1$}
+\put(34,114){\small\color{muted}Normalized association}
+\put(215,16){$g$}
+\put(245,96){\color{ink}\linethickness{1.2pt}\line(1,0){20}}
+\put(272,93){\small Upper limit $g$}
+\put(245,75){\color{teal}\linethickness{1.7pt}\line(1,0){20}}
+\put(272,72){\small Lower limit $(2g-1)_+$}
+\put(245,45){\small At $g=1/2$, reporting}
+\put(245,32){\small only $U=1$ attains zero.}
+\end{picture}
+\caption{Attainable task-conditioned association at fixed belief after public mixing, divided by $\delta p(1-p)$ for $\delta\ne0$. The horizontal coordinate is a local reporting probability. The global readout constraint integrates $gf$ across beliefs.}\label{fig:gate}
+\end{figure}
+
+For any $g(p)$ the independent rule attains the upper coefficient. For the lower one, a public coin drawn \emph{before} the experiment selects one of three rules. They always send the freely optimal message. Never report, report exactly when $U=1$, or always report. The respective reporting probabilities and normalized covariance coefficients are $(0,0),(1/2,0),(1,1)$. Mix the first two with weight $2g$ on the second if $g\le1/2$. Otherwise mix the last two with weight $2g-1$ on the last. Conditional covariance is evaluated within the publicly identified rule. A private mixture revealed only after the message need not attain the lower endpoint.
+
+For existence, allow joint laws of $(p,g,y)$ on the compact cube with first marginal $\Pi$, $y\ge 2g-1$, and the two integral constraints. The linear objective $\int a(p)y$ attains its minimum. Replacing $g$ by its conditional mean and $y$ by the positive part at that mean can only lower it. The maximum with objective $\int a(p)g$ works the same way. Public mixing realizes the entire interval. Finally, $g=1/2$ is feasible when $v\le U_*/2$. Otherwise $v\le U_*/2+\E[(g_H-1/2)_+]$ gives the asserted lower bound. Theorem~\ref{thm:tilt} upgrades strict necessity to a uniform neighborhood of optimality.
+\end{proof}
+
+If $b<1/2$ and $0\le v<b$, the same construction gives the threshold $\tfrac12 V_{\max}(2b)$ in place of $U_*/2$. Indeed the maximum readout with $g\le1/2$ is obtained by optimizing $2g$ with cap $2b$.
+
+\section{Jointly auditing errors and selection}\label{sec:audit}
+
+The threshold concerns $\SX$ alone. Pooling across tasks can still reveal a gap. Indeed, \eqref{eq:equal} implies $\SH=\delta\E[a(p)g_H]$ in every freely optimal invariant occupation. This expression is nonzero whenever $\delta\ne0$ and $v>0$. In a general task distribution, however, $\SH$ can be nonzero even for class X.
+
+\begin{lemma}[Bounded residual identity]\label{lem:joint}
+For any joint law with $0\le e\le1$ and binary $G,Z$, put $W=(X,H^-)$, $\mu=\E[Z\mid W]$ and
+$D_c=\E[G(e-1/2)(Z-\mu)]$. Then
+\begin{equation}\label{eq:center}
+ D_c=\SX+\E[(\E[e\mid W,G=1]-1/2)\Cov(G,Z\mid W)],
+ \qquad |D_c-\SX|\le \AG/2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Condition on $W$ and restrict to $G=1$. Subtract and add $\E[Z\mid W,G=1]$ inside the residual. The first term is the selected covariance times the conditional gate probability. The difference of the two mode means times this probability is $\Cov(G,Z\mid W)$. On null cells choose any error mean in $[0,1]$. Centering at $1/2$ gives the bound.
+\end{proof}
+
+\begin{cor}[Sharp joint audit bound]\label{cor:audit}
+Under Theorem~\ref{thm:gate} with $v\le V_{\max}(b)$, every optimal invariant occupation satisfies
+\begin{equation}\label{eq:joint}
+ \boxed{\quad |\SX|+\tfrac12\AG\ \ge\ |\SH|
+ =|\delta|\E[a(p)g_H]\ \ge\ \chi_{\min}|\delta|v .\quad}
+\end{equation}
+For every optimal historical protocol the lower limit of
+$|\overline S_{X,T}|+\overline A_{G,T}/2$ satisfies the same last bound.
+The coefficient $1/2$ in the comparison to $|\SH|$ is best possible.
+\end{cor}
+\begin{proof}
+The fair source gives $\mu=p$. Under \eqref{eq:equal}, conditioning additionally on $G$ leaves this same mode mean. Hence $D_c=\SH$. Conditional error means are $d_z^*$ within both gate values on their positive cells, giving the equality in \eqref{eq:joint}. Use $f\le1$ and $\E g_H\ge v$ for the final bound. Both audit moments are continuous functions of the history-specific experiment in Appendix~\ref{app:occupation}. The conclusion follows along every convergent subsequence of occupations. Compactness also preserves any strictly smaller positive bound for a sufficiently small cost excess.
+
+For sharpness take $G=\one_{\{U=1\}}$ and $v\le U_*/2$, $\delta\ne0$. Here $\SX=0$ and $\Cov(G,Z\mid X=x,H^-)$ equals $a(p)\delta$ for $x=0$ and its negative for $x=1$. Thus $\AG=2|\SH|>0$. Moving the absolute value outside the average would give zero. This proves sharpness for the comparison with $|\SH|$, without claiming that the final lower bound in \eqref{eq:joint} is attained.
+\end{proof}
+
+\paragraph{Scope of the audit.}
+Without task adjustment the extension of \eqref{eq:joint} to arbitrary laws fails. Let $X=Z$ be fair, $U=0$ and $G=1$. Then $\SX=\AG=0$ but $\SH=1/4$.
+Equation~\eqref{eq:center} remains true with $D_c=0$.
+If the mode is itself unavailable to the auditor, none of these latent moments is automatically identifiable. The gate audit additionally needs the pre-selection population, including rejected cases. We make no claim of detecting intent or of a uniformly valid finite-sample test.
+
+\paragraph{Where the missing association goes.}
+Fix a pre-message history and retain the notation of Theorem~\ref{thm:gate}. Given $X=x$ and $Z=z$ the gate probability equals
+$2[q_x(1-d_z^*)+q_{1-x}d_z^*]$.
+The local mean absolute gate covariance is therefore $2a(p)|\delta||q_1-q_0|$. The local selected error covariance has absolute value at least
+\[
+ a(p)|\delta|\frac{4q_0q_1}{g_H}
+ = a(p)|\delta|\left(g_H-\frac{(q_1-q_0)^2}{g_H}\right)
+ \ge a(p)|\delta|(g_H-|q_1-q_0|)
+\]
+for $g_H>0$, by $m_0m_1\le g_H^2/4$. For zero reporting probability the local bound is zero. Since all nonzero selected contributions have the same sign, integration again gives \eqref{eq:joint}. In particular, if the selected score vanishes and $\delta\ne0$, then $q_0q_1=0$ almost surely. The remaining gate score is exactly $2|\SH|$.

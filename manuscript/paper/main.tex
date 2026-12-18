@@ -1,0 +1,115 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=21mm,bottom=22mm,left=20mm,right=20mm,headheight=14pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{RGB}{21,48,73}
+\definecolor{teal}{RGB}{0,99,103}
+\definecolor{muted}{RGB}{74,93,110}
+\definecolor{pale}{RGB}{237,246,246}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+pdftitle={The Zero-Covariance Trap: How Selective Reporting Can Hide Error Gaps},
+pdfauthor={Leche684},pdfsubject={Dynamic feedback, selective observation, and the limits of conditional error audits}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{cor}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\RF}{R_{\mathrm{free}}}
+\newcommand{\RG}{R_{\mathrm{gate}}}
+\newcommand{\SX}{S_X}
+\newcommand{\SH}{S_H}
+\newcommand{\AG}{A_G}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\KL}{D_2}
+\newcommand{\bit}{h_2}
+\newcommand{\refeq}[1]{\eqref{#1}}
+\newcommand{\linkpaper}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\runhead}{\small\sffamily\color{muted}The Zero-Covariance Trap\hfill Selective reporting}
+\makeatletter
+\def\ps@research{\def\@oddhead{\runhead}\let\@evenhead\@oddhead
+\def\@oddfoot{\small\sffamily\color{muted}Leche684\hfill\thepage}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\setlength{\parskip}{1.3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{1}
+\allowdisplaybreaks[2]
+\raggedbottom
+\widowpenalty=7000 \clubpenalty=7000
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.25ex plus -.4ex minus -.2ex}{.95ex plus .2ex}{\normalfont\large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.75ex plus -.3ex minus -.15ex}{.55ex plus .1ex}{\normalfont\normalsize\bfseries\color{teal}}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{0pt}{1.2ex plus .2ex minus .1ex}{-.65em}{\normalfont\normalsize\bfseries}}
+\makeatother
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\setlength{\textfloatsep}{10pt}\setlength{\intextsep}{9pt}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{teal}INFORMATION THEORY \quad / \quad STOCHASTIC CONTROL \hfill PREPRINT \quad 1.0}
+\par\smallskip\noindent{\color{teal}\rule{\linewidth}{1.1pt}}
+\par\medskip\noindent{\fontsize{23}{27}\selectfont\bfseries\color{ink}The Zero-Covariance Trap\par}
+\smallskip\noindent{\large\color{ink}How Selective Reporting Can Hide Error Gaps\par}
+\medskip\noindent\textbf{Leche684}\hfill{\small\sffamily\href{https://github.com/Leche684/selection-only-moves-the-trace}{GitHub edition}\quad\textbar\quad\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}}\par\medskip
+\noindent\textbf{Abstract.}
+A system makes more errors in one hidden state than in another. Can an auditor who compares reported errors within each task miss the gap entirely?
+We answer this question for a binary prediction problem in which mistakes affect future information costs. Two fixed policies determine which state bears more errors in every optimal protocol. We then characterize all audit scores that selective reporting can produce at minimum cost. When the optimal error rates differ and the reporting cap is at least one half, a zero score is possible exactly up to half the unrestricted information readout. Auditing the reporting decision as well gives a sharp comparison with the unstratified score. This requires state labels and a record of rejected predictions. Exact computations and counterexamples show where the conclusions stop applying.
+
+\section{How a ten-point gap disappears}\label{sec:intro}
+Consider 400 equally weighted cases. A system predicts a binary answer and reports only predictions of one. Each cell below starts with 100 cases. The entries count how many the system reports.
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+True answer & Mode 0 & Mode 1 & Among reported cases\\
+\midrule
+Zero & 20 & 30 & Every prediction is wrong\\
+One & 80 & 70 & Every prediction is correct\\
+\midrule
+Reported error rate & $20\%$ & $30\%$ & Ten percentage points apart\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Within either row the error is constant, so its covariance with the mode is zero. Both modes even report the same total number of cases. What changes is \emph{which} cases get reported. The selection gaps are ten points in opposite directions. Averaging them before taking absolute values loses both.
+
+This table illustrates a local probability law. The harder question concerns optimal behavior over time. If mistakes change tomorrow's demand for information, will every cost-minimizing system have an error gap? How much must it report before the gap necessarily shows up within tasks?
+
+\paragraph{Three results.}
+Theorem~\ref{thm:sign} answers the first question by comparing two long-run costs. Theorem~\ref{thm:gate} answers the second using the information in reported predictions. Corollary~\ref{cor:audit} shows how to recover a lower bound by also auditing selection. Sections~\ref{sec:model}--\ref{sec:examples} give the binary argument. The appendices justify the passage from arbitrary histories to stationary laws, give a separate test for positive information rates, and document extensions and computational proofs.
+
+\paragraph{Related work.}
+The fair source permits the symmetry used in coding with distortion side information \cite{mwz}. The cost equations build on entropy-regularized and information-constrained control \cite{neu,rational,tanaka}, fixed-policy comparisons \cite{gast}, belief-state coding and splitting \cite{wood,lehrer,he}, and filter stability \cite{filter}. Selective classification can magnify disparities \cite{jones}. Earlier work studies sufficiency and fairness under abstention \cite{lee,schreuder,casacuberta,lenders}, conditional covariance \cite{shah}, selection effects \cite{cole}, and rate decomposition \cite{oaxaca}. Here the question is which population associations must survive \emph{every} optimal history-dependent policy.
+
+\input{model}
+\input{gates}
+\input{examples}
+\appendix
+\begingroup
+\fontsize{10.95}{12.75}\selectfont
+\setlength{\parskip}{1pt}
+\input{occupation}
+\input{cycle}
+\input{extensions}
+\input{certificate}
+\input{verification}
+\endgroup
+\input{references}
+\end{document}

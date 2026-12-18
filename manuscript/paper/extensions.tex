@@ -1,0 +1,50 @@
+\section{Extensions of the persistent-mode calculation}\label{app:ext}
+
+\subsection{Several hidden modes}
+
+Let $Z\in\{1,\dots,k\}$, with the same fair-bit task and $G=1$. Set $P^e_{ij}=\PP(Z'=j\mid Z=i,e)$, $l^e_i=M\PP(L'=1\mid i,e)$, $\Delta P=P^1-P^0$ and $B_0=l^1-l^0$. Define the anchored relative value by
+\[
+ g^0\one+v^0=l^0+P^0 v^0,\qquad v^0_1=0 .
+\]
+\begin{prop}\label{prop:multi}
+Class X achieves the J rate if and only if $B_0+\Delta P v^0$ is constant across coordinates. Equivalently, the two fixed-residual policies have identical anchored relative values.
+\end{prop}
+\begin{proof}
+For fixed price consider
+\[
+ (Tv)_i=1+l_i^0+(P^0v)_i+
+ \psi(\lambda+B_{0,i}+(\Delta Pv)_i)-\lambda D .
+\]
+The secant identity gives $Tv-Tu=P(v-u)$ with each row of $P$ a convex mixture of the two corresponding transition rows. If all coordinates of the primitive rows are at least $\epsilon>0$, subtract the common row $\epsilon\one^\top$. The oscillation of the image is at most $(1-k\epsilon)\osc(v-u)$. Subtracting the first output coordinate gives a contraction on anchored vectors in oscillation norm. This proves existence and uniqueness of $v,R$ with $R\one+v=Tv$ and likewise of $v^0,g^0$. The fixed point is bounded uniformly in the price by the uniform oscillation bound on $T0$, and continuous in price. Let $d_i^*=d(\lambda+B_{0,i}+(\Delta Pv)_i)$. The positive kernel with rows $P_i^0+d_i^*\Delta P_i$ has continuous stationary weights by compactness and uniqueness. The price selection and derivation of \eqref{eq:slack} apply with the terminal bound $M+\osc(v)$. Sending the prediction and demand bits attains equality as in Section~\ref{sec:sign}.
+
+All $d_i^*$ coincide precisely when $B_0+\Delta Pv$ is constant by strict monotonicity. In that case removing constants leaves the fixed-zero equation, so $v=v^0$. Conversely, if $B_0+\Delta Pv^0$ is constant, $v^0$ solves the anchored equation at every price. Subtracting the two fixed-policy equations gives the equivalent statement. A common flip rate is feasible for class X. If two optimal rates differ, class X must use the same conditional error $u$ in both modes at each history. Let $m_*=\min_{z,e,l,i}\PP(Z'=i\mid z,e,l)>0$. By \eqref{eq:slack} and the binary KL bound the excess rate is at least
+\[
+ \frac{2m_*}{\ln2}\min_u[(u-d_i^*)^2+(u-d_j^*)^2]
+ =\frac{m_*}{\ln2}(d_i^*-d_j^*)^2>0 .
+\]
+The first period has no asymptotic effect.
+\end{proof}
+
+Condition on a pair of modes $i,j$ and score the indicator of $j$. Write $p_i$ for the mode posteriors. The two conditional probabilities within this pair are $p_i/(p_i+p_j)$ and $p_j/(p_i+p_j)$. Multiplying their product by the pair mass gives $p_i p_j/(p_i+p_j)$ as the coefficient of the difference in errors, after averaging over the independent task. The KL bound forces the mode errors to converge to their optimal values in time-averaged mean square because $p_i\ge m_*$ after startup. Thus all such pairwise optimal scores vanish exactly in the constant case. For a scalar mode coding $f_i$, expanding the discrete covariance gives
+\[
+ S^*(f)=\sum_{i<j}\E_\Pi[p_i p_j](f_j-f_i)(d_j^*-d_i^*).
+\]
+The coordinate-ratio proof in Section~\ref{sec:filter} applies unchanged to any finite number of modes because all observation matrices are positive.
+
+For example, take $k=3$, $M=1$, $P^0=P^1=.6I+.4\one\one^\top/3$, $l^0=.1\one$, $B_0=(.1,.4,.1)^\top$, and conditional independence of the two next variables. The outer modes have equal errors distinct from that of the middle mode. The unique invariant filter law is symmetric under interchanging the outer modes. With $f=(0,1,2)$, the score is zero despite the strict rate advantage.
+
+\subsection{The independent reset and exact radii}
+
+When the next mode is independently refreshed with probability $\pi$ of one, independently of demand, $c_z=0$, $p_{0z}=\pi$ and $\Pi$ is a point mass. Then $S^*=\pi(1-\pi)(d_1^*-d_0^*)$ and the sign is that of $b_0-b_1$. For $M=1$, $\pi=1/2$, $\ell_{00}=\ell_{01}=.1$, $b_0=.8$, $b_1=.8-\log_2(4/3)$ and $D=.225$, price $1.2$ gives errors $.2,.25$ and score $.0125$. In this reset case the rate for protocols with vanishing mean score is bounded below by the minimum with equal error rates. Indeed average conditional errors by mode and time, apply convexity of negative entropy, and use the constant positive covariance weight to show their difference tends to zero. A common channel attains the minimum.
+
+For the persistent binary model let $A_e=1-p_{e1}+p_{e0}$, $L_e=\ell_{e1}-\ell_{e0}$, and write $\Xi=A_0L_1-A_1L_0$. Perturb each row of $Q$ independently in a TV ball contained in the positive simplex, allowing arbitrary coupling between the two next coordinates. Let $V_e^-,V_e^+$ be the extrema of $L_e/A_e$. Uniform strict positivity of $S^*$ throughout the ball is equivalent to $V_0^->V_1^+$, and uniform negativity to $V_0^+<V_1^-$. Opposite extrema can be attained simultaneously by row independence. A positive-denominator linear fraction on a segment is a denominator-weighted mean of its endpoint values, so vertices suffice. A strict gap implies a uniform near-optimal margin on a compact positive ball. The contraction bound on $\theta$ is uniform, large prices give errors uniformly below $D$, and \eqref{eq:eliminate} and the minimum of $|d'|$ on the resulting compact interval separate the optimal error rates. The gap in \eqref{eq:control} is then uniform.
+
+For the first and last rows of Table~\ref{tab:examples}, each of $A_0,A_1,L_0,L_1$ changes by at most $2\eps$ under row TV $\eps$. On the radii considered all four remain positive. For $r=0$,
+\[
+ \Xi\le(.6+2\eps)(.4+2\eps)-(.6-2\eps)(.5-2\eps)=-.06+4.2\eps .
+\]
+For $r=.24$,
+\[
+ \Xi\ge(.6-2\eps)(.4-2\eps)-(.36+2\eps)(.5+2\eps)=.06-3.72\eps .
+\]
+In row order $(e,z)=00,01,10,11$, transfer mass $\eps$ from $(Z',L')=00$ to $11$ in the first and fourth rows and the reverse in the other two rows for the first example. Reverse all transfers for the last example. These perturbations simultaneously attain the bounds. Both critical radii $1/70$ and $1/62$ are below the minimum cell mass $.03$. At the radii the score can be zero, and just beyond them it can reverse. These are exact suprema for the two demand kernels alone.

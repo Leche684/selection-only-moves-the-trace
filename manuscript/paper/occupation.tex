@@ -1,0 +1,96 @@
+\section{Full-history occupations and strict sign witnesses}\label{app:occupation}
+
+\subsection{Experiments as actions}
+
+Here $s$ ranges over $m\ge2$ physical states, the action set $\cA$ is finite and the observation is $o(s)$. We use the information structure of Section~\ref{sec:model}. Each state has at least one legal action. Require
+\[
+ K(i\mid s,a)\ge\kappa>0
+\]
+for all next states and legal current pairs, after discarding impossible physical states. Take $\kappa<1$. For $J$ continuous posterior losses $0\le c_j(\nu,a)\le1$ require $\E c_j\le C_j\in[0,1]$ at each date. Here $\nu$ is the post-message state posterior. Assume a causal backup from the actual start with uniformly bounded cost and slack $\eta>0$ in every inequality at every date. With no inequalities take $\eta=1$. Exact reconstruction is a legality restriction. In particular, the demand-bit state space has only the zero string at $L=0$. A readout lower bound becomes an upper bound on one minus the score.
+
+Let $\mathcal B$ be the compact union of the simplexes of priors supported on one observation fiber. Denote a pre-message prior by $\mu$. An experiment $w$ is a distribution of $(\nu,a)$ with barycenter $\int\nu\,dw=\mu$, each $\nu$ supported on states allowing $a$. The graph $\cD$ of pairs $(\mu,w)$ is compact in the weak topology by closedness of these constraints on compact spaces. Define
+\begin{align*}
+ r(\mu,w)&=H(\mu)-\int H(\nu)\,dw,\qquad c_j(w)=\int c_j(\nu,a)\,dw,\\
+ Pw&=\int\sum_o (\nu K_a)(o)\,\delta_{(\nu K_a)\mid o}\,dw .
+\end{align*}
+Here the point mass is at the next predicted law conditioned on observation $o$. The transition is weakly continuous, since all nonempty observation fibers have positive predicted mass. Define the joint law $\gamma(i,a)=\int\nu(i)w(d\nu,a)$. Compute $s(w)$ from this law by taking the task-conditioned score in \eqref{eq:audits} at one history. In each layer $X=x,G=1$ let $p_x,u_x,v_x,j_x$ be the unnormalized masses of the layer, of error, of mode one and of both events, respectively. Then
+\[
+ s(w)=\sum_x(j_x-u_xv_x/p_x),\qquad 0/0=0 .
+\]
+It is continuous because $u_xv_x/p_x\le p_x$. The same reasoning gives continuous versions of $\SH$ and $\AG$, using their own layers and placing absolute values inside the averaging for $\AG$. We have $0\le r\le\log_2m$ and $|s|\le1/4$.
+
+Every protocol induces such experiments given the pre-message record, with the stated costs $c_j$, statistics and transition. Data processing gives $R_t\ge\E r$ because $(\Omega,H^-)$ determine the state. Conversely, at state $i$ and prior $\mu$, the encoder sends $(\nu,a)$ under the kernel $\nu(i)w(d\nu,a)/\mu(i)$. Choose any legal completion on a null row. Bayes' formula gives posterior $\nu$. The message uses only state, public history and independent noise, so the cost equals $\E r$. Publicly drawing an experiment before messaging averages its conditional statistics. Pooling the experiments first can change the covariance.
+
+\subsection{Attainment with per-period constraints}
+
+Let $\cM$ be the set of probability measures $\zeta$ on $\cD$ with
+\[
+ \zeta_\mu=\int Pw\,d\zeta,\qquad \int c_j\,d\zeta\le C_j .
+\]
+\begin{theorem}[Realization from the prescribed start]\label{thm:entry}
+The set $\cM$ is compact, nonempty and convex. Every weak limit point of expected empirical occupations of a feasible protocol lies in $\cM$. Conversely, each $\zeta\in\cM$ is realizable from the given start by a single protocol respecting every period constraint. Its one-period expected information costs and continuous experiment statistics converge to their integrals under $\zeta$.
+\end{theorem}
+\begin{proof}
+Integrating $V(\mu)-Pw(V)$ against the expected empirical occupation gives $[\E V(\mu_1)-\E V(\mu_{T+1})]/T$ for any continuous $V$. This proves the limit assertion. The backup gives an invariant occupation $\zeta^0$ with slack $\eta$. The remaining set properties follow by compactness and linearity.
+
+A stationary public draw from $\zeta(dw\mid\mu)$ and the Bayes kernel above preserve the target law if the actual prior has marginal $\zeta_\mu$. To enter it, first run the backup for one step. At a later attempt, before observing the new free observation, the predictive state probabilities are $q(i)\ge\kappa$. Form
+\[
+ M(d\mu,dw,d\nu,da,i)=\zeta(d\mu,dw)w(d\nu,a)\nu(i).
+\]
+Its state mass satisfies $\kappa M_i\le q(i)$. In state $i$ send a tagged success carrying $(\mu,w,\nu,a)$ with subprobability kernel $\kappa M(\cdot,i)/q(i)$. On the remainder tag failure, reveal the state and take a legal action. The pre-observation $q$ is computable from the record. Sending the tag after observing the fiber is valid since each successful posterior is supported within the actual fiber. Conditional on the pre-observation past, success has probability $\kappa$ and its joint law is $M$. The encoded $\mu$ is a label. The actual prior remains the one implied by the record. The posterior is $\nu$ and next period's actual prior has law $\zeta_\mu$. Count the whole attempt, including a success, as a transition period. Following a failure retry next period. This construction leaves every old record in place.
+
+To respect each budget, use an independent public schedule. After the initial period, admit a new fraction $\beta(1-\beta)^{k-1}$ at date $k+1$, with $0<\beta\le\eta\kappa/(1+\eta)$. Backup mass is $(1-\beta)^k$. The mass attempting entry, including new successes, is
+\[
+ \sum_{i=1}^k\beta(1-\beta)^{i-1}(1-\kappa)^{k-i}
+ =\frac{\beta[(1-\beta)^k-(1-\kappa)^k]}{\kappa-\beta}
+ \le\eta(1-\beta)^k.
+\]
+The backup group has its original conditional law because scheduling is independent. Its slack covers the worst possible excess of one per attempt. Every earlier success cohort follows the invariant law. The two transient masses vanish, and an attempt costs at most $\log_2m$ by state-only sampling. This proves convergence.
+\end{proof}
+
+\subsection{Strict signs and finite witnesses}
+
+Set $F(t)=\min_{\zeta\in\cM}\int(r+ts)\,d\zeta$. Theorem~\ref{thm:entry} and data processing imply $R^*=F(0)$. If the protocol is optimal, every occupation limit has average $r=R^*$, since the average of $r$ is bounded above by the actual fee and below in the limit by $R^*$. Consequently the possible subsequential limits of the score are exactly the projection $[s_-,s_+]$ of the optimal face. This also proves attainment of every point as a limit.
+
+\begin{theorem}[Strict sign criterion]\label{thm:tilt}
+Fix $\sigma\in\{-1,1\}$. The following are equivalent.
+\begin{enumerate}
+\item Every optimal protocol has $\liminf_T\sigma\overline S_{X,T}>0$.
+\item Some $\gamma,d>0$ satisfy $\liminf_T\sigma\overline S_{X,T}\ge d$ whenever $\limsup_T\bar R_T\le R^*+\gamma$.
+\item $F(\sigma t)>F(0)$ for some positive rational $t$.
+\item For some $t>0$, $\lambda_j\ge0$, continuous $V$ and $a>R^*$, the entire experiment graph satisfies
+\[
+ r+\sigma ts+\sum_j\lambda_j(c_j-C_j)+Pw(V)-V(\mu)\ge a .
+\]
+\end{enumerate}
+Moreover $F'_+(0)=s_-$ and $F'_-(0)=s_+$.
+\end{theorem}
+\begin{proof}
+For a minimizer $\zeta_t$ at $t>0$,
+$\int s\,d\zeta_t\le [F(t)-F(0)]/t\le s_-$. Since $F$ is $1/4$-Lipschitz, every cluster point as $t\downarrow0$ is optimal at zero. This proves the right derivative. Negation gives the other one. Concavity and continuity imply equivalence of 1 and 3. A gap $g=F(\sigma t)-R^*>0$ implies 2 with $0<\gamma<g$ and $d=(g-\gamma)/t$ by taking any occupation limit. Condition 2 implies 1.
+
+Integrate condition 4 and use continuity to obtain 3. Conversely choose $R^*<a<F(\sigma t)$. No probability measure simultaneously satisfies all balance equations, the inequalities and objective at most $a$. By compactness a finite list of continuous balance tests suffices for this infeasibility. Strictly separate the compact convex set of vectors of balance residuals, constraint excesses and objective minus $a$ from $\{0\}^k\times(-\infty,0]^{J+1}$. The final $J+1$ coefficients must be nonnegative. The objective coefficient is strictly positive by substituting any feasible invariant measure. Normalize by it and combine the balance tests linearly into $V$. Evaluation on point masses proves 4.
+\end{proof}
+
+Failure of both strict signs implies existence of a zero-score optimum. All optima have zero score only if both endpoints vanish.
+
+\begin{theorem}[Finite prefix test]\label{thm:prefix}
+Let $F_n(t)$ minimize the average of $r+ts$ over $n\ge2$ steps with arbitrary initial public mixtures of compatible priors, average constraints only, and no terminal condition. Then
+\[
+ 0\le F(t)-F_n(t)\le C_t/n,\qquad
+ C_t=(\log_2m+|t|/2)(1+1/\eta)/\kappa.
+\]
+A further equivalent condition in Theorem~\ref{thm:tilt} is that for some $n\ge2$ and rational $t>0$,
+$F_n(\sigma t)>F_n(0)+C_0/n$.
+\end{theorem}
+\begin{proof}
+Finite trees suffice. At a fixed prior keep the $m|\cA|-1$ independent state--action mass coordinates and $J+2$ expected continuation totals for the losses, rate and score. Include current losses and $-H(\nu)$ in these totals, adding $H(\mu)$ and the current score only after aggregating the masses. Carathéodory's theorem uses at most $m|\cA|+J+2$ posterior signals. Repeated labels may keep distinct continuations. At each public mixture and at the start, $J+3$ branches suffice for the totals alone. Backward induction gives compact attainable graphs, since barycenter constraints are closed and all nonempty future fibers have positive probability. Zero-weight branches can use legal completions. Thus the minimum exists.
+
+A stationary start gives the first inequality. Conversely, take a minimizing prefix. Repeatedly enter its joint first-step law by the tagged experiment of Theorem~\ref{thm:entry}. A success replaces step one, then execute the prescribed steps $2,\ldots,n$ using the branch label, and repeat. For constructing the invariant measure start with the law of the prediction following the ideal last step. Each cycle ends with that same law, and has mean length $N=n-1+1/\kappa$. Sum the continuous balance tests through the cycle. Conditional expectations telescope because participation in each attempt is known before its transition, and the geometric tail permits integration. Normalizing expected visits by $N$ gives an invariant occupation.
+
+For a coordinate of range length $B$, shift it into $[0,B]$. The new mean minus the prefix mean, times $N$, equals the added attempt total minus the omitted step minus $(N-n)$ times the old mean, in expectation. Its absolute value is at most $B/\kappa$. Thus constraints are exceeded by at most $u=1/(\kappa n)$ and the objective by at most $(\log_2m+|t|/2)u$. Mix the strict invariant occupation with weight $u/(\eta+u)$, then apply Theorem~\ref{thm:entry}. This gives the stated error. A strict limiting gap is witnessed for large enough $n$, and a finite witness implies a strict limiting gap by the same bounds.
+\end{proof}
+This is a finite-dimensional nonlinear optimization test. A local minimum of the left side gives no certificate. The test provides no uniform termination rule for zero.
+
+\paragraph{Continuity for the connecting path.}
+For a family of kernels with common positive lower bound, fixed fibers and legal actions, the compact sets of invariant vectors $(\int r,\int s,\int c)$ before numerical constraints vary continuously in Hausdorff distance. Upper semicontinuity follows from compactness and joint continuity of balance. For the reverse direction, take an $n$-step prefix of any invariant law and reduce it to a finite tree as above. Keep its actual state-to-signal channels, initial priors and public weights fixed, recomputing posteriors at the new kernel. The weighted costs are continuous by positivity on future fibers and continuous extension at null branches. Apply cycle entry without the slack mixture to incur uniformly $O(1/n)$ error. First take $n$ large, then move the kernel. A finite covering of the old compact vector set yields the Hausdorff assertion. Strict slack removes small constraint violations with a vanishing mixture. Thus for continuous budgets with slack the optimum is continuous and the optimal score interval has closed graph.

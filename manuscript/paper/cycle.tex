@@ -1,0 +1,67 @@
+\section{A separate cycle criterion for positive rate}\label{app:cycle}
+
+Here all state--action pairs are legal. We allow finite bounded state--action losses $\ell_j\in[0,1]$ with upper bounds $b_j$ and optionally the single binary readout lower bound $u$ in \eqref{eq:gate}. Its per-period value equals $\E G-H(GX\mid H^+)$ because $G,U$ are known there. We assume a strictly feasible policy with uniform slack $\eta>0$ and the weaker mixing condition
+\[
+ \max_{s,a,i,c}\tv(K(\cdot\mid s,a),K(\cdot\mid i,c))\le\rho<1.
+\]
+A bounded-cost backup exists. Reveal the full state and sample from the original strict policy's marginal action law at that state and time. State--action marginals are preserved by induction and readout can only increase. This appendix does not apply to arbitrary nonlinear posterior constraints or additional hard reconstructions.
+
+For each $n$, grant the starting state $s_1$ for free. At step $i$ allow only $C_i=(s_1,o_{1:i},a_{1:i-1})$ and independent coins. Enumerate deterministic trees $d$ on these histories. For each $(s,d)$ tabulate the law $M_{sd}$ of $s_{n+1}$ and the step losses $l_{sdi,j}$ and readouts $v_{sdi}$. Assign weights $w_{sd}\ge0$ summing to one, $p_s=\sum_d w_{sd}$ and $p'=\sum w_{sd}M_{sd}$. Minimize $z\ge0$ subject to
+\begin{equation}\label{eq:lp}
+ \tv(p',p)\le z,\quad
+ \sum w_{sd}l_{sdi,j}\le b_j+z,\quad
+ \sum w_{sd}v_{sdi}\ge u-z\quad\text{for every }i,j.
+\end{equation}
+Drop any absent row type. Total variation is half the $\ell_1$ distance and uses linear absolute-value auxiliaries. Write $\lambda_n$ for the optimum.
+
+For a compatible path given $(C_i,a_i)$, the policy contributes a common factor times the product of physical transition probabilities and observation indicators. Revealing which compatible tree was drawn changes only this common factor. The normalized state posterior is therefore independent of the tree and its mixing weights. The score can be assigned once to each positive visible history and averaged linearly. A behavioral free policy is a mixture of trees by pre-sampling its randomness, including simulations based solely on the initial state. Conversely, weights choose a tree conditionally on the initial state. This establishes the LP representation.
+
+\begin{theorem}[Cycle witness]\label{thm:cycle}
+Let
+\[
+ c=\sqrt{\ln2/2}+\frac{4\sqrt 2}{\mathrm e\sqrt{\ln2}},\qquad
+ d_n=\lambda_n(1+(1-\rho)^{-1}),\qquad \alpha_n=d_n/(\eta+d_n).
+\]
+Omit the second summand of $c$ when there is no readout. Then
+\[
+ \frac{\lambda_n^2}{nc^2}\le R^*\le
+ (1-\alpha_n)\frac{\log_2m}{n}+\alpha_n\log_2m.
+\]
+In particular $R^*>0$ if and only if at some finite $n$ the LP is infeasible at $z=0$. The lower bound requires neither slack nor mixing.
+\end{theorem}
+\begin{proof}
+Fix an actual block of length $n$ with total cost $r$. Augment the record for evaluation by the starting state, keeping actions unchanged. This can only improve readout. Under the actual law $P$ use the conditional message kernel given the within-block state prefix and public history. Re-sampling from that kernel retains the within-block law, since future dynamics require only the current state and action. Construct $Q$ starting with the same state distribution, simulating the preceding public record conditional on that state with fresh randomness. Replace each $P(Y_i\mid s_{1:i},H_i^-)$ by $P(Y_i\mid s_1,H_i^-)$ and retain the action and transition factors. This is a free tree mixture. The block indices below use the original $H_i^-$ before evaluation augmentation. The chain rule gives
+\begin{align*}
+ \KL(P\Vert Q)
+ &=\sum_i I_P(s_{1:i};Y_i\mid s_1,H_i^-)\\
+ &=\sum_i\{I_P(s_{1:i};Y_i\mid H_i^-)-I_P(s_1;Y_i\mid H_i^-)\}
+ \le r .
+\end{align*}
+Indeed the state prefix is a function of $(\Omega,H_i^-)$. The coarser conditional message law is a mixture over the finite prefixes and dominates each positive component. All other conditional factors cancel. Pinsker gives a change of at most $\sqrt{r\ln2/2}$ in each bounded loss, the gate mass and terminal TV distance.
+
+For a binary $B$ and arbitrary standard Borel record $W$,
+\[
+ |H_P(B\mid W)-H_Q(B\mid W)|
+ \le\frac{4\sqrt2}{\mathrm e\ln2}\|\sqrt P-\sqrt Q\|_2 .
+\]
+To see this, use a common dominating measure on the record and the two square-root densities $z_i$ at each record value. The homogeneous entropy integrand $-\sum_i z_i^2\log_2(z_i^2/\sum_j z_j^2)$ has gradient $-2z_i\log_2(z_i^2/\sum_j z_j^2)$ with zero components extended by continuity. The bound $t\ln^2t\le4/\mathrm e^2$ yields gradient norm at most $4\sqrt2\|z\|_2/(\mathrm e\ln2)$ pointwise. Integrate the line segment between the densities and use Cauchy--Schwarz and global norm at most one. Jensen gives $\|\sqrt P-\sqrt Q\|_2^2=2(1-\int\sqrt{dP\,dQ})\le(\ln2)\KL(P\Vert Q)$. Apply data processing to the joint marginal of $GX$ and the augmented record. The simulated extra record under $Q$ can be dropped by the path likelihood cancellation above. Thus all violations are at most $c\sqrt r$.
+
+Average the tree weights of $k$ successive blocks. The real endpoint discrepancy telescopes to at most $1/k$, so
+$\lambda_n\le1/k+c\sqrt{k^{-1}\sum_{j=1}^k r_j}$.
+Taking a limsup and then the infimum proves the lower bound.
+
+For achievability pay to reveal the state at each block start and draw a tree from the optimal conditional weights, completing zero rows arbitrarily. The block transition $L$ has rows that are mixtures of final-step physical rows. Decomposing the signed difference of two input laws into positive and negative parts gives $\tv(\mu L,\nu L)\le\rho\,\tv(\mu,\nu)$. Since $\tv(pL,p)\le\lambda_n$,
+$\tv(\mu L^k,p)\le\rho^k+\lambda_n/(1-\rho)$.
+Every within-block violation is at most $d_n+\rho^k$ after $k$ blocks. Retaining earlier records can only improve the entropy score.
+
+For $\alpha_n<\alpha<1$ keep fraction $\alpha$ on the backup forever. Initially everyone uses it. At successive block starts switch batches of mass at most $\xi$ to the repeated tree until the rest have switched, using an independent public schedule. The total excess is at most $(1-\alpha)d_n+\xi/(1-\rho)$. Choose $0<\xi\le(1-\rho)[\alpha\eta-(1-\alpha)d_n]$. The permanent backup covers this excess at every date. The finite startup vanishes in the average and the switched fraction pays at most $\log_2m$ per block. Take $\alpha\downarrow\alpha_n$. Compactness of each finite LP gives the zero-violation equivalence, and taking $n$ arbitrarily large gives the conclusion.
+\end{proof}
+
+\paragraph{Four boundary checks.}
+First let the state be $(X,M_0)$ with $X'$ freshly fair, $\PP(M_0'=1\mid e)=c_0+de$, $c_0=1/4$, $d=1/2$, and $M_0'$ conditionally independent of $X'$. Start with independent bits and $\E M_0=c_0$. The constraint $\E[(de-M_0+1)/(1+d)]\le(1-c_0)/(1+d)$ forces zero errors by induction, costing one bit per date. Starting instead with mean $c_0+d/2$ for $M_0$, always guessing zero gives a free invariant cycle at equality for every length. The kernel is positive. Uniform slack is essential for this general statement.
+
+Second, with two closed classes, one deterministic and the other producing fair independent tasks, a free cycle can stay in the former while the actual system starts in the latter. With $D=1/8$, the latter costs at least $1-\bit(D)>0$ by the binary error entropy bound. A reachability condition is necessary.
+
+Third, a binary symmetric chain flipping at rate $0<q<1/2$ with no observations or control of transitions has uniform cycle law. After a free starting bit the best last-step error is $[1-(1-2q)^{n-1}]/2$ by the transition recursion. Repeating the starting bit achieves all earlier errors too. The first infeasible length is $\lfloor\ln(1-2D)/\ln(1-2q)\rfloor+2$, unbounded as $q\downarrow0$.
+
+Finally, with a new independent fair task, fixed action and open gate, requiring readout at least $1/2$ costs at least half a bit per period by the entropy identity. Revealing the task half the time attains it. Omitting the readout row would incorrectly certify free cycles.

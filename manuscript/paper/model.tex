@@ -1,0 +1,126 @@
+\section{Who sees what?}\label{sec:model}
+
+At each date a fresh fair bit $X$ arrives. An encoder sees the task and a persistent mode $Z\in\{0,1\}$. It sends a message $Y$. A decision maker predicts $U$ and sets a gate $G$ equal to one for a reported decision and zero otherwise. The error $e=\one_{\{X\ne U\}}$ counts even if the gate closes. We require $\E e\le D$ at \emph{each date}, with $0<D<1/2$. These are population constraints.
+
+\paragraph{The cost of a mistake.}
+A public flag $L$ says whether the decision maker must also reconstruct a block $B$ of $M\ge1$ fresh fair bits exactly. When $L=0$ the block is a known zero string. The task is independent of the mode, flag and past. Given $L=1$, the block is independent of them and of the task. From any initial law of $(Z,L)$, the next pair is drawn by
+\[
+ (Z',L')\sim Q(\cdot,\cdot\mid Z,e),\qquad Q(j,l\mid z,e)>0 .
+\]
+Given the mode and error this draw is independent of everything else. The two new coordinates can be dependent. The encoder observes $(X,Z,L,B)$, and the gate has no effect on the transition. An auditor knows the mode labels, including those of rejected cases. The decision maker sees no such labels for free.
+
+\paragraph{Information cost.}
+More generally, a finite state evolves under a controlled kernel $K$ and a finite action. A seed $\Omega$ contains the initial state and independent innovations. Together with past actions it determines the state history. The encoder sees the state history and the public log. It may use independent private randomness and cannot anticipate innovations. The pre-message log $H^-$ includes the full public past (messages, actions, observations and computation records), the current free observation $o(s_t)$ (here $L$) and any fresh public coins. The action is a function of $(H^-,Y)$, both logged with the action in $H^+$. All records are standard Borel. No other state-dependent signal is available. We minimize
+\begin{equation}\label{eq:rate}
+ R_t=I(\Omega;Y_t\mid H_t^-),\qquad
+ R^*=\inf_{\rm feasible}\limsup_{T\to\infty}\bar R_T .
+\end{equation}
+A bar averages the first $T$ dates. This measures information in bits per date. Actual one-shot code lengths can differ. Class J allows all such protocols. Class X forbids extra disclosure of the mode given the task, $I(Z;Y\mid X,H^-)=0$ every period. Write $\RF$ for the class J minimum without reporting constraints.
+
+\paragraph{What the auditor measures.}
+The first two scores weight the covariance among reported cases by their reporting probability. The last uses the full log. We suppress time indices.
+\begin{equation}\label{eq:audits}
+\begin{aligned}
+ \SX &=\E[G\Cov(e,Z\mid X,H^-,G)] &&\text{within each task},\\
+ \SH &=\E[G\Cov(e,Z\mid H^-,G)] &&\text{pooled across tasks},\\
+ \AG &=\E|\Cov(G,Z\mid X,H^-)| &&\text{selection within each task}.
+\end{aligned}
+\end{equation}
+The opening example gives $\SX=0$, $\SH=1/80$ and $\AG=1/40$. In class X, conditioning on task and history makes $(U,G)$ independent of the mode, so $\SX=\AG=0$ even for dependent tasks and modes. Throughout, $\bit$ denotes binary entropy and $\KL$ denotes relative entropy in bits.
+
+\section{Which mode bears more errors?}\label{sec:sign}
+For now report every prediction. Let $\ell_{ez}$ and $p_{ez}$ denote the chances of next demand and next mode one given error $e$ and mode $z$. Hold the error fixed forever. Compare cumulative expected demand from modes one and zero over the same horizon. As that horizon grows, the difference tends to
+\[
+ V_e=\frac{\ell_{e1}-\ell_{e0}}{1-p_{e1}+p_{e0}}.
+\]
+Indeed, the initial mode difference decays by a factor $p_{e1}-p_{e0}$ each step. Summing the geometric series gives the formula. These two reference policies need not satisfy the budget.
+
+\begin{theorem}[Sign of the error gap]\label{thm:sign}
+Every optimal full-history protocol has the same limit $S^*$ of $\overline S_{X,T}$, with
+$\sgn S^*=\sgn(V_0-V_1)$.
+Class X pays strictly more than $\RF$ exactly when $V_0\ne V_1$. Changing $M$ or $D$ within the stated ranges can affect the magnitude but leaves the sign unchanged.
+\end{theorem}
+
+\subsection{Solving for the two error rates}
+Write $b_z=\ell_{1z}-\ell_{0z}$ and $c_z=p_{1z}-p_{0z}$ for the changes caused by an error. For an error price $\lambda\ge0$ let $\theta$ be the extra long-run cost of starting in mode one. The effective error price in mode $z$ includes future demand and the change of mode. The two equations for the rate and value difference are
+\begin{equation}\label{eq:acoe}
+ R+\theta z=1+M\ell_{0z}+p_{0z}\theta+\psi(t_z)-\lambda D,\qquad
+ t_z=\lambda+M b_z+c_z\theta .
+\end{equation}
+Here $\psi(t)=-\log_2(1+2^{-t})$ and $d(t)=\psi'(t)=1/(1+2^t)$. Set $d_z^*=d(t_z)$. Expanding Bernoulli relative entropy gives the identity behind the equations,
+\begin{equation}\label{eq:soft}
+ -\bit(d)+td=\psi(t)+\KL(d\Vert d(t)).
+\end{equation}
+Subtract the two rows of \eqref{eq:acoe}. The derivative of the right side in $\theta$ is $(p_{01}+c_1d_1^*)-(p_{00}+c_0d_0^*)$. Strict positivity bounds its magnitude uniformly below one. The right side at zero stays bounded since $|\psi'|\le1$. Thus $\theta$ exists uniquely, is bounded and varies continuously with price.
+
+Let $p_z^*=p_{0z}+c_zd_z^*$ and $w_1=p_0^*/(1-p_1^*+p_0^*)$, $w_0=1-w_1$. These are the stationary mode weights under the candidate errors. Choose price zero if $\sum_z w_zd_z^*\le D$ there. Otherwise choose a positive price making this sum equal to $D$. Continuity and convergence of both errors to zero at infinite price ensure existence. No uniqueness of the price is needed.
+
+\paragraph{Why no history can do better.} Write $p=\PP(Z=1\mid H^-)$ and $d_{z,H}=\PP(e=1\mid Z=z,H^-)$. Since $B$ is recovered, $X$ is fair and the prediction is known after the message, data processing and the chain rule give
+\begin{align}
+ R_t&\ge I(X,Z,B;Y\mid H^-)\nonumber\\
+ &=M\E L+1-\E\bit(d_{Z,H})+
+ \underbrace{I(Z;Y\mid B,H^-)+I(e;B,Y\mid Z,H^-)}_{J_t\ \ge\,0}.
+ \label{eq:entropy}
+\end{align}
+Indeed $H(X\mid Z,B,Y,H^-)=H(e\mid Z,B,Y,H^-)$.
+For every $d$, equations \eqref{eq:acoe} and \eqref{eq:soft} give
+\begin{align*}
+1+M(\ell_{0z}+b_zd)-\bit(d)
+&= R+\theta(z-p_{0z}-c_zd)\\
+&\quad+\lambda(D-d)+\KL(d\Vert d_z^*).
+\end{align*}
+The conditional means of $L'$ and $Z'$ given $Z,H^-$ are $\ell_{0Z}+b_Zd_{Z,H}$ and $p_{0Z}+c_Zd_{Z,H}$. Replace $\E L_t$ by $\E L_{t+1}+\E(L_t-L_{t+1})$ in \eqref{eq:entropy}. Telescoping both state coordinates yields
+\begin{equation}\label{eq:slack}
+ \bar R_T-R+\frac{M+|\theta|}{T}
+ \ \ge\ \frac1T\sum_{t=1}^T
+ \left[\E\KL(d_{Z,H}\Vert d_Z^*)+J_t+\lambda(D-\E e_t)\right].
+\end{equation}
+
+\paragraph{An attaining rule.} Send $B$ and the bit obtained by flipping $X$ independently with probability $d_z^*$ in mode $z$. Given $H^-$, the prediction is fair and independent of $(Z,B)$. Conditional on $Z,H^-$, the flip is independent of the prediction and $B$. All entropy inequalities are equalities. Starting the physical mode and demand in their stationary joint law meets the budget and has long-run cost $R$ by complementary slackness. The expected occupation measures of this protocol have feasible invariant limit points of cost $R$, even if the initial filter is not stationary. Theorem~\ref{thm:entry} realizes any such occupation from the prescribed initial law. It applies because all legal next states have positive probability and revealing $(X,B)$ is strictly feasible. This step avoids a possible violation of the first-period error bound. Thus $R=\RF$.
+
+\subsection{Why only two reference values matter}
+Let $\bar d$ be the secant slope of $\psi$ between $t_0,t_1$, using its derivative at equality. Put $A_e=1-p_{e1}+p_{e0}>0$. Subtracting the value equations and then the price equations gives
+\[
+ A_0\theta=MA_0V_0+\bar d(t_1-t_0),\qquad
+ t_1-t_0=M(A_1V_1-A_0V_0)+(A_0-A_1)\theta .
+\]
+Eliminate $\theta$ to obtain
+\begin{equation}\label{eq:eliminate}
+ [(1-\bar d)A_0+\bar d A_1](t_1-t_0)=MA_0A_1(V_1-V_0).
+\end{equation}
+The bracket is positive. Since $d(t)$ decreases, the optimal error gap $\delta=d_1^*-d_0^*$ has the sign of $V_0-V_1$.
+
+For any history policy with $G=1$, independence of $X$ from $(Z,H^-)$ gives
+$\SX=\E[p(1-p)(d_{1,H}-d_{0,H})]$ by conditioning first on $X$.
+Write $a(p)=p(1-p)$ and $\chi_T=T^{-1}\sum_{t=1}^T\E a(p_t)$. Define
+\[
+ q_{zel}=\frac{Q(1,l\mid z,e)}{\sum_i Q(i,l\mid z,e)},\qquad
+ \chi_{\min}=\min_{z,e,l} q_{zel}(1-q_{zel})>0.
+\]
+After date one, $p_t$ is a convex combination of the $q_{zel}$, so $\chi_T\ge(1-1/T)\chi_{\min}$. With $u_z=d_{z,H}-d_z^*$ we have $a(p)(u_1-u_0)^2\le pu_1^2+(1-p)u_0^2$.
+Cauchy--Schwarz over histories and dates, followed by $\KL(x\Vert y)\ge2(x-y)^2/\ln2$ and \eqref{eq:slack}, gives
+\begin{equation}\label{eq:control}
+ |\overline S_{X,T}-\chi_T\delta|^2\le
+ \frac{\chi_T\ln2}{2}\left[\bar R_T-\RF+\frac{M+|\theta|}{T}\right].
+\end{equation}
+The KL bound follows from $(-\bit)''\ge4/\ln2$.
+If $\delta\ne0$, any protocol of excess cost $\gamma<g_0=2\chi_{\min}\delta^2/\ln2$ has $\liminf_T\sgn(\delta)\overline S_{X,T}$ at least $\chi_{\min}|\delta|(1-\sqrt{\gamma/g_0})$. Every class X protocol therefore costs at least $\RF+g_0$. If $\delta=0$, the common flip rate is at most $D$. Its channel belongs to class X and attains $\RF$ from any start by \eqref{eq:acoe} and telescoping.
+
+\subsection{Why the limiting magnitude is unique}\label{sec:filter}
+
+At an optimal invariant occupation the terms on the right of \eqref{eq:slack} vanish by balance. Thus $d_{z,H}=d_z^*$ almost surely. Since $B$ is conditionally independent of $Z$, vanishing of $J_t$ implies
+\begin{equation}\label{eq:equal}
+ Z\perp Y\mid H^-,\qquad
+ \PP(e=1\mid Z=z,H^+)=d_z^* .
+\end{equation}
+The first independence need not hold after additionally conditioning on $X$.
+The posterior row $\pi=(1-p,p)$ updates after the next observation $l$ to
+$\pi M_l/(\pi M_l\one)$ with probability $\pi M_l\one$, where
+\[
+ M_l(z,j)=(1-d_z^*)Q(j,l\mid z,0)+d_z^* Q(j,l\mid z,1).
+\]
+Every invariant posterior law has mean $w$ by stationarity for $M_0+M_1$. Hence all assign probability $wM_{l_1}\cdots M_{l_n}\one$ to any observation word.
+
+The same observation word drives all possible initial beliefs together. To see this, multiply any two starting rows by the word's matrices without normalizing. After one step their coordinate ratios lie in $[\epsilon,1/\epsilon]$, where $\epsilon$ is the smallest matrix entry. Each new ratio is a weighted average of the old ratios. If the denominator row is $v$, every column gives coordinate $i$ weight at least $\epsilon v_i/\sum_j v_j$. This common mass reduces the range to at most $1-\epsilon$ times its previous value per step. Normalizing therefore makes the terminal rows uniformly close. Even if the initial beliefs conditional on the word differ, the common word probabilities give identical invariant expectations of all Lipschitz functions. Thus the invariant law $\Pi$ is unique. Existence follows from the attaining occupation.
+
+By Theorem~\ref{thm:entry}, every subsequential occupation limit of an optimal protocol is optimal. All give the same $S^*=\delta\int a\,d\Pi$. This proves Theorem~\ref{thm:sign}. In particular $\int a\,d\Pi=w_1(1-w_1)-\Var_\Pi(p)$, which need not equal the marginal mode variance.
