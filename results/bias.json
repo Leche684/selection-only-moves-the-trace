@@ -1,0 +1,35 @@
+{
+  "prior": [
+    "1/4",
+    "3/4"
+  ],
+  "excess_bits": "1/1000000",
+  "examples": [
+    {
+      "c1": "0",
+      "d_trial": [
+        "28/125",
+        "227/1000"
+      ],
+      "w1": "1/3",
+      "sign": 1,
+      "slack_upper_trillionths_nats": 72925147,
+      "wrong_sign_lower_trillionths_nats": 85728359,
+      "separation_lower_trillionths_nats": 12803213,
+      "oriented_covariance_lower_trillionths": 167062649
+    },
+    {
+      "c1": "6/25",
+      "d_trial": [
+        "39179/173240",
+        "223/1000"
+      ],
+      "w1": "2500/6831",
+      "sign": -1,
+      "slack_upper_trillionths_nats": 90548155,
+      "wrong_sign_lower_trillionths_nats": 92849479,
+      "separation_lower_trillionths_nats": 2301324,
+      "oriented_covariance_lower_trillionths": 16738136
+    }
+  ]
+}
