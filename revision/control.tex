@@ -1,0 +1,277 @@
+
+\section{What changes in the information-control model?}\label{app:control}
+Our batch comparisons count reviews. The base manuscript in \code{manuscript/} counts conditional information in bits per date. This appendix extends its results. A review can carry very different amounts of information in different contexts.
+
+\subsection{A risk cap after each message, without balancing across histories}
+At each date the encoder observes a fresh task bit $X$, a persistent binary mode $Z$, a public flag $L$ and $M$ fresh fair bits $B$ if $L=1$ (a fixed string otherwise). The decoder sees the public past, flag and independent public coins (jointly $H^-$), then a message $Y$. It reconstructs $B$ exactly and predicts $U$, using only this record and $Y$. Write $H^+=(H^-,Y,U)$ and $e=\ind_{\{U\ne X\}}$. The next pair $(Z',L')$ follows a positive kernel given $(Z,e)$, with probabilities $p_{ez},\ell_{ez}$ of mode one and demand. The flag is the only free state observation. Generate the task and payload from independent fresh randomness, using the flag only for the payload. The cost is $I(\Omega;Y\mid H^-)$, with $\Omega$ the initial state and independent physical innovations. The state history is determined by $\Omega$ and the public actions. Encoders are causal. We minimize the limsup of mean costs. All predictions are released in this section.
+
+\begin{theorem}[Conditional cap]\label{th:cap}
+For a fresh fair bit, require $\PP(e=1\mid Z,H^+)\le D<1/2$ almost surely at every date, with $D>0$. Put $b_z=\ell_{1z}-\ell_{0z}$, $c_z=p_{1z}-p_{0z}$, and
+\[
+ \psi_D(t)=\min_{0\le d\le D}\{td-h_2(d)\},\quad
+ t_z=Mb_z+c_z\theta,\qquad d_z=\min\{D,(1+2^{t_z})^{-1}\}.
+\]
+From any starting law the minimum $R$ and a unique $\theta$ solve
+\[
+ R+\theta z=1+M\ell_{0z}+p_{0z}\theta+\psi_D(t_z),\qquad z=0,1.
+\]
+The sign of $d_1-d_0$ is that of $V_0-V_1$ for $V_e=(\ell_{e1}-\ell_{e0})/(1-p_{e1}+p_{e0})$, except that two clipped rates tie. A nonzero gap forces the corresponding long-run sign of $S_X$ at optimum.
+\end{theorem}
+\begin{proof}
+Subtract the two equations. The derivative of the right side is $(p_{01}+c_1d_1)-(p_{00}+c_0d_0)$, uniformly inside $(-1,1)$. The contraction gives a unique fixed point. With $A_e=1-p_{e1}+p_{e0}$ and secant slope $s\in[0,D]$ of $\psi_D$, elimination gives
+\[
+ [(1-s)A_0+s A_1](t_1-t_0)=MA_0A_1(V_1-V_0).
+\]
+Given $Z,H^-$ the actual error $d$ is at most $D$. Binary entropy and exact recovery bound the cost below by $M\E L+1-\E h_2(d)$. The convex loss $td-h_2(d)$ exceeds its minimum by at least the Bernoulli divergence to $d_z$, since the boundary derivative term is nonnegative. Substitution telescopes $ML+\theta Z$, forcing mean squared deviations to vanish at optimum. The score then equals the gap times the average prior variance of $Z$, up to $o(1)$. Positivity bounds this variance away from zero after startup. Sending $B$ and an independent mode-specific flip of $X$ at rate $d_z$ conditional on $Z$ attains equality. Even given $Z,Y,H^-$ the error rate is $d_z$. No startup mixture is used.
+\end{proof}
+
+\subsection{Biased tasks and near-optimal protocols}\label{sec:bias}
+Return to the date-wise population requirement $\E e\le D$ and allow a fresh independent Bernoulli task with parameter $\pi$. Let $R_f,d_z^*$ be the fair-task optimum and its mode-specific errors under this population constraint. For clarity, they solve the preceding equations with $\psi_D$ replaced by $\psi(t)=-\log_2(1+2^{-t})$, $t_z=\lambda+Mb_z+c_z\theta$, and $-\lambda D$ added on the right. Here $d_z^*=(1+2^{t_z})^{-1}$ and $\lambda\ge0$ is complementary to the stationary error budget. The base paper proves existence and realization, with rational enclosures in \code{persistent.json}.
+
+Use natural logarithms in the rest of this subsection and the next. Write $h$ for entropy in nats, $a(p)=p(1-p)$, $p=\PP(Z=1\mid H^-)$ and $d_{z,H}=\PP(e=1\mid Z=z,H^-)$. Take simultaneous subsequential limits of time averages, using bars for those limits, and set
+\[
+ S=\overline{\E[(Z-p)d_{Z,H}]},\quad \chi=\overline{\E a(p)},\qquad
+ r=\overline R\ln 2-\{R_f\ln 2-\ln 2+h(\pi)\}.
+\]
+Independence of $X$ implies that $S$ is the corresponding limit of $S_X$. Here $\overline R$ is the subsequential cost in bits.
+
+\begin{lemma}[Cost of reversing the fair sign]\label{lem:tilt}
+Assume $0<d_0^*,d_1^*<1/2$. Put $l_z=\log(d_z^*/(1-d_z^*))$, $\Delta=l_1-l_0$ and $C=\tfrac12\Delta^2\min_z a(d_z^*)$. Then
+\[
+ r\ge \overline{\E\KL(d_{Z,H}\Vert d_Z^*)}+
+ \overline{I(Z;Y\mid H^-)},\qquad
+ \Delta S\ge C\chi-r .
+\]
+Divergences and the mode information on the right are in nats.
+\end{lemma}
+\begin{proof}
+The cost in nats is at least $I(X,Z,B;Y\mid H^-)$. By exact recovery and bijection of $X$ with $e$ given $U$, this last information is
+\[
+ M\E L\ln 2+h(\pi)-\E h(d_{Z,H})
+  +I(Z;Y\mid B,H^-)+I(e;B,Y\mid Z,H^-).
+\]
+The first extra information equals $I(Z;Y\mid H^-)$ because $B$ is independent of $Z$ given $H^-$ and is recovered. In bits the fair Bellman identity for arbitrary $d$ is
+\[
+ 1+M(\ell_{0z}+b_zd)-h_2(d)
+ =R_f+\theta(z-p_{0z}-c_zd)+\lambda(D-d)+\KL(d\Vert d_z^*)/\ln 2.
+\]
+Telescoping $ML+\theta Z$ and using feasibility gives the first inequality.
+Set $A(l)=\ln(1+\exp l)$ and $\bar l=l_0+p\Delta$. Since $l_z-\Delta(z-p)=\bar l$, the Bernoulli conjugate inequality gives
+\[
+ \KL(d\Vert d_z^*)+\Delta(z-p)d\ge A(l_z)-A(\bar l).
+\]
+Indeed $-h(d)-d\bar l\ge-A(\bar l)$. On the logit segment $A''\ge\min_z a(d_z^*)$. Conditional Jensen with this curvature gives a lower bound $Ca(p)$ after averaging in $z$. Time averaging proves the second inequality.
+\end{proof}
+
+\subsection{A certificate on the full prior interval [1/4, 3/4]}
+Take $M=1$, $D=9/40$, demand probabilities $(.15,.35,.65,.75)$ in order $(e,z)=(00,10,01,11)$ and mode probabilities $p_{e0}=.2$, $p_{e1}=.6+ce$. Next mode and demand are independent given the current mode and error. Consider $c=0$ and $c=6/25$.
+
+\begin{theorem}[Two certified signs]\label{th:bias}
+For every $\pi\in[1/4,3/4]$, any feasible protocol within $10^{-6}$ bit per date of the corresponding biased optimum has $\liminf \overline S_{X,T}>0.000167$ for $c=0$ and $\limsup \overline S_{X,T}<-0.0000167$ for $c=6/25$.
+\end{theorem}
+\begin{proof}
+First strengthen the variance bound. Let $p^+=\PP(Z=1\mid H^+)$ and $Q=p_{eZ}$. Conditional independence gives $p'=\E[Q\mid H^+,L']$ for the next prior, ignoring independent coins. Thus
+\[
+ \E a(p')=\E a(Q)+\E\Var(Q\mid H^+,L')
+ \ \ge\ \E a(Q)+.16\,\E\Var(Z\mid H^+,L').
+\]
+The two means of $Q$ given the mode, public log and next flag differ by at least $.4$. Given $H^+$, let $P_z$ denote the flag likelihood under mode $z$. The expected updated mode variance is $a(p^+)$ times
+\[
+ \sum_l\frac{P_0(l)P_1(l)}{(1-p^+)P_0(l)+p^+P_1(l)}
+ \ \ge\ \left(\sum_l\sqrt{P_0(l)P_1(l)}\right)^2\ge5/8.
+\]
+The first step is Cauchy--Schwarz. The Bernoulli affinity is the cosine of the difference of the two angles $\arcsin\sqrt{P_z(1)}$. Its minimum over $[.15,.35]\times[.65,.75]$ occurs at $.15,.75$. Squaring gives $(\sqrt{9/80}+\sqrt{17/80})^2$. Null modes give the same variance inequality by zero weighting.
+
+By Pinsker and Lemma~\ref{lem:tilt}, $\overline{\E(p^+-p)^2}\le r/2$. Hence $\overline{\E a(p^+)}\ge\chi-r/2$. Put $y=\overline{\PP(Z=1,e=1)}\le D$. The mean mode balance gives $\overline{\E Z}=1/3+cy/.6$. Expanding $\E a(Q)$ therefore gives
+\[
+ .9\chi\ge B_c-.05r,\qquad
+ B_c=.16+.08/3+D\min\{0,.08c/.6+a(.6+c)-a(.6)\}.
+\]
+A wrong or zero sign costs $r\ge C B_c/(.9+.05 C)$. To compare this with the actual optimum we next construct a biased channel with a smaller cost.
+
+\st{Choosing the experiment.} Write $\sigma=1$ for $c=0$ and $-1$ otherwise. Take $u_1=D+\sigma/500$, $w=.2/(.6-cu_1)$, $u_0=D-w(u_1-D)/(1-w)$ and weights $w_1=w,w_0=1-w$. These give stationary errors averaging exactly $D$, since $.2(1-w)+(.6+cu_1)w=w$. We now give the channel realizing these errors.
+
+\noindent\textbf{The encoder.}
+Set the mode-specific prediction probability and residual to
+\[
+ v_z=\tfrac12+(\pi-\tfrac12)\left(\frac{.3}{1-2u_z}+\frac{.7}{1-2D}\right),
+ \qquad b'_z=\pi-u_z-(1-2u_z)v_z .
+\]
+Prescribe $\PP(U=1\mid z)=v_z$ and conditional error probabilities
+\[
+ f_{z0}=u_z+\frac{b'_z}{2(1-v_z)},\qquad
+ f_{z1}=u_z-\frac{b'_z}{2v_z}.
+\]
+This gives $\PP(X=1\mid z)=(1-v_z)f_{z0}+v_z(1-f_{z1})=\pi$ and average error $u_z$. Disintegrate to obtain a stochastic encoder $U\mid X,z$. Send $(B,U)$. Start at the stationary physical law, which meets the constraint at every date. Any limit of empirical occupations then has the required averages. The entry construction of the base paper, Appendix A, realizes such an invariant occupation from any start. The positive kernel and the strictly feasible policy revealing $(X,B)$ are available here.
+
+Write $J=h(\sum w_zv_z)-\sum w_zh(v_z)$. The cost excess above the reference in Lemma~\ref{lem:tilt} is at most
+\[
+ \sum_z w_z\KL(u_z\Vert d_z^*)+J+
+ \sum_z w_z[h(u_z)-(1-v_z)h(f_{z0})-v_z h(f_{z1})].
+\]
+Indeed, the entropy identity is exact for this state-only message. For the mode information, $H(U\mid H^-)\le h(\sum w_zv_z)$, while $H(U\mid Z,H^-)=\sum w_z h(v_z)$. The last bracket accounts for the dependence of the error on the message.
+
+\st{Uniform arithmetic.} Bound each divergence by $(u_z-d_z^*)^2/[2\min(a(u_z),a(d_z^*))]$, $J$ by $a(w)(v_1-v_0)^2/[2\min_z a(v_z)]$ and each bracket by
+\[
+ (b'_z)^2/\big[8a(v_z)\min_i a(f_{zi})\big].
+\]
+These follow by Taylor's theorem using $-h''(x)=1/a(x)$. The squared numerators involving $\pi$ are maximal at the endpoints. The $v_z$ are affine and the $f_{zi}$ are linear fractional without poles there or between them. Endpoint checks give interior probabilities, with the errors interchanged at the two ends. Concavity of $a$ therefore justifies the endpoint denominators. For $\delta=d_1^*-d_0^*$, convexity of $1/a(x)$ applied to the logit integral gives
+\[
+ |\delta|/a((d_0^*+d_1^*)/2)\le|\Delta|\le|\delta|/\min_z a(d_z^*).
+\]
+\begin{center}
+\small\begin{tabular}{@{}rrrr@{}}
+\toprule
+$c$ & Trial upper $r$ & Wrong-sign lower $r$ & Lower $\sigma S$ at tolerance \\
+\midrule
+$0$ & 0.000072925147 & 0.000085728359 & 0.000167062649\\
+$6/25$ & 0.000090548155 & 0.000092849479 & 0.000016738136\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column uses $[C(B_c-.05r)/.9-r]/|\Delta|$ with the trial upper plus $10^{-6}$ nats since $\ln2<1$. The script \code{theory/bias.py} rounds outwards with fractions. Every limit point obeys the bound, proving the signs.
+\end{proof}
+
+\noindent At $\pi=.1$ in the first example, always predicting zero and sending $B$ is optimal, as shown in the base paper. No claim is made about other priors or the exact biased transition point.
+
+\section{Access to invariant policies when some transitions vanish}\label{app:bridge}
+We use the finite model of the base paper, Appendix A. States $i\in\{1,\dots,m\}$ have deterministic free observations and nonempty sets of legal actions. An experiment $w$ at a public prior $\mu$ is a distribution of posterior--action pairs $(\nu,a)$ supported on legal pairs with mean posterior $\mu$. Priors are supported on a single observation class. The next prior conditions $\nu K_a$ on the next observation. Let $\zeta(d\mu,dw)$ be invariant for this transition and meet the expected constraints. Charge $H(\mu)-\int H(\nu)\,dw$ per experiment, with entropy in bits. Losses are continuous functions of posterior and action in $[0,1]$. A backup from the prescribed start meets every date-wise expected constraint with slack $\eta>0$ and bounded cost.
+
+\st{A finite route.} At an attempt's start reveal the current state $s$. Follow a legal deterministic rule based on $s$ and subsequent free observations for $h\ge1$ transitions. For each $s$ assume that a specified word of the $h-1$ intermediate observations has joint probability $q_s(i)$ with each endpoint $i$ at least $\kappa>0$, before the endpoint observation. The same $\kappa<1$ works for all $s,i$. A lazy directed three-cycle with equal probabilities of holding or advancing and constant observation has $h=2,\kappa=1/4$ despite zero single-step probabilities.
+
+\begin{prop}[Entry by a finite route]
+The realization and finite-prefix bounds of the base paper continue to hold with $(h+1)/\kappa$ in place of $1/\kappa$. In particular for a score in $[-1/4,1/4]$ tilted by $t$, the gap between the invariant minimum and the relaxed $n$-date prefix minimum with free initial mixture and average constraints is at most
+\[
+ (\log_2m+|t|/2)(1+1/\eta)(h+1)/(\kappa n).
+\]
+\end{prop}
+\begin{proof}
+Set $M(d\mu,dw,d\nu,da,i)=\zeta(d\mu,dw)w(d\nu,a)\nu(i)$. Only on the specified word send a success tag at the endpoint with subprobability $\kappa M(\cdot,i)/q_s(i)$ in state $i$. Otherwise reveal the endpoint and take a legal action. Success probability conditional on the starting state and earlier log is $\kappa$. The tag gives posterior $\nu$ even with the entire log, as the intermediate word is fixed and the endpoint observation is constant on its support. The tag's $\mu$ is a label for the target experiment. The actual next prior now has the invariant marginal. Trials take $h+1$ dates, including the endpoint, and use at most $(h+1)\log_2m$ bits in expectation.
+
+At successive trial boundaries admit independent mass $\beta(1-\beta)^{k-1}$ from the backup. For $0<\beta\le\eta\kappa/(1+\eta)$, summing the surviving attempts at trial $k$ gives $\beta[(1-\beta)^k-(1-\kappa)^k]/(\kappa-\beta)\le\eta(1-\beta)^k$. Thus backup slack covers all attempt dates. Successful cohorts follow the target thereafter. Transient masses vanish.
+
+For a prefix, use its first-step joint law in place of $M$, then run steps two through $n$. Restart each trial sequence from the law after the last ideal date. Successful tags preserve the prescribed continuation, so balance telescopes over a cycle of mean length $n-1+(h+1)/\kappa$. The change of a mean with range length $B$ is bounded by $B(h+1)/(\kappa n)$ by replacing one visit with the attempts. Mixing the slack occupation as in Appendix A gives the bound. Zero-probability observations cause no discontinuity because their future contributions are bounded times their probabilities.
+\end{proof}
+
+\section{Computing a positive-rate witness}\label{app:flow}
+The base paper's Appendix B assumes all actions legal, date-wise expected losses in $[0,1]$ with upper limits, and optionally a lower limit on $\E G-H(GX\mid H^+)$. The gate is determined by the action. No extra reconstruction constraint is imposed. Write $m$ for the number of states, $L=\log_2m$, and $\rho<1$ for a bound on TV between any two controlled transition rows. A backup has uniform expected slack $\eta>0$. Within a block of $n$ dates, grant the starting state for free and allow only free observations and public randomness. Let $\lambda_n$ be the smallest common nonnegative relaxation of all date-wise constraints and the TV mismatch between the starting and terminal state laws, optimizing the starting law as well.
+
+\begin{prop}[Reachable posteriors]
+An exact LP for $\lambda_n$ uses at most $m|\mathcal A|\sum_{j=0}^{n-1}(|\mathcal A||\mathcal O|)^j$ action flow variables, plus terminal and objective auxiliaries. Let $x_{tpa}$ be the flow for belief $p$ and action $a$ at time $t$. Start with total mass one on point masses. For $t<n$ push each flow to the posteriors of $pK_a$ given each nonnull observation with their observation probabilities. Require incoming and outgoing mass to match. Use the barycenter of $pK_a$ at the last step as the terminal law.
+\end{prop}
+\begin{proof}
+Given the initial state and a visible observation--action path, a compatible free strategy contributes a common likelihood factor to all latent paths. The posterior is therefore independent of the random seed or tree once this path is fixed. The step losses are linear in the flows. The readout contribution is $G(a)[1-h_2(p(X=1))]$. Any policy gives such flows. Conversely normalize the flows at each node and use fresh coins. Induction reproduces every node's probability and posterior. Each successor has at most $|\mathcal A||\mathcal O|$ possibilities. Merging identical posteriors at the same date preserves every constraint. The bound can still grow exponentially.
+\end{proof}
+
+\st{How to check the LP.} Propagating any proposed action probabilities and start gives a primal upper bound. For nonnegative stage prices $\alpha_{tj}$ and nonnegative terminal prices $g_i$, minimize the priced sum of constraint excesses plus expected terminal $g$ by backward induction, obtaining $V_1$. Whenever the denominator is positive,
+\[
+ \lambda_n\ge
+ \frac{\min_i[V_1(\delta_i)-g_i]}{\sum_{tj}\alpha_{tj}+\max_i g_i}.
+\]
+Indeed on any feasible solution at relaxation $z$, subtracting the expected initial potential leaves at most the denominator times $z$ by TV. Minimization can only decrease the left side. Use lower stage excesses for this check and upper excesses for the primal.
+
+\st{Arithmetic.} The checker in \code{theory/flow.py} hashes rational posteriors exactly. After power-of-two range reduction to $1\le x\le2$, set $r=(x-1)/(x+1)$. The first 22 terms of $2\sum_{j\ge0}r^{2j+1}/(2j+1)$ underestimate $\ln x$ by at most $2r^{45}/[45(1-r^2)]$. Rational interval division by $\ln 2$ and outward binary rounding enclose the entropy. No LP status flag enters the certificate.
+
+\subsection{A stopping rule with an indifference region}
+For this subsection define $c_0=\sqrt{\ln2/2}+4\sqrt2/(\mathrm e\sqrt{\ln2})$, dropping its second summand in the absence of readout. Set $b=1+1/(1-\rho)$. The base paper, Appendix B, gives
+\begin{equation}\label{eq:sandwich}
+ \lambda_n^2/(nc_0^2)\le R^*
+ \le \frac{\eta L/n+b\lambda_n L}{\eta+b\lambda_n}.
+\end{equation}
+Its lower bound uses no mixing or strict feasibility. The upper bound uses both. The next subsection gives the argument for general state spaces, which also covers this finite case.
+
+\begin{cor}[A finite promised decision]
+Given that $R^*=0$ or $R^*\ge\varepsilon$ for known $0<\varepsilon<L$, take any integer $n>L/\varepsilon$. The two possibilities imply, respectively,
+\[
+ \lambda_n=0\qquad\text{or}\qquad
+ \lambda_n\ge \frac{\eta(\varepsilon-L/n)}{b(L-\varepsilon)}=:\Delta_n .
+\]
+\end{cor}
+\begin{proof}
+Use the lower bound for zero and rearrange the upper bound for positive rate. An additive approximation within $\Delta_n/3$ separates the cases at $\Delta_n/2$. With rational inputs one can enclose each entropy uniformly, then solve the two bounding rational LPs. An error in a stage coefficient perturbs the corresponding constraint by at most that error since the date's mass is one. This permits arbitrary precision in principle.
+\end{proof}
+
+\begin{center}
+\small\begin{tabular}{@{}lrrrl@{}}
+\toprule
+Model & Dates & Nodes & Flows & Certified enclosure for $\lambda_n$ \\
+\midrule
+Binary chain &4&8&16&$0$\\
+Binary chain &5&10&20&$[.045200000,.045200005]$\\
+Binary chain &100&200&400&$[.249999966,.250000012]$\\
+Four states, two observations &4&118&236&$[.10915388560,.10915388565]$\\
+Readout only &2&3&3&$1/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\small\textbf{Table 5.} Rational checks of the supplied witnesses. A zero at one length certifies only that length. The four-state example includes a binary entropy constraint. \normalsize
+
+\st{Independent check.} The unobserved symmetric chain flips with probability $1/10$, allows either prediction, has no control of transitions and uses error bound $1/4$. The best error at date $n$ given the starting bit is $(1-.8^{n-1})/2$. Earlier errors are smaller. The uniform initial law closes the cycle exactly. Thus $\lambda_n=[(1-.8^{n-1})/2-1/4]_+$, confirming the first three rows. The readout example requires half a bit with a fresh fair bit on the second date and no free observation. Its free readout there is zero.
+
+\panel{The LP measures constraint violation. Its value is not the information rate. The software checks bounds for a supplied horizon. Without a promise, an arbitrarily long sequence of feasible horizons can precede the first infeasible one. For the chain, let its persistence $.8$ increase toward one.}
+
+\subsection{A continuous-state version with a checkable approximation error}
+Let the physical state be standard Borel, with finite observations and actions. Assume measurable state--action losses and use the same information structure and stage constraints as in Appendix~\ref{app:flow}. Let $K$ be the controlled transition kernel. Use standard Borel records and fresh transition randomness independent of the past given the current state and action. Use a finite measurable partition into $m_n$ nonempty cells that respects observations and the task bit, if present. The grid uses one representative per cell, its loss and its transition probabilities into cells. Suppose that for each fixed action and two states in the same cell the differences of losses are bounded by $\omega_\ell$ and the TV distance of their next-cell laws by $\omega$. All moduli may depend on $n$. Write $\lambda_n$ for the grid LP value. Define
+\[
+ C_H=\frac{4\sqrt2}{\mathrm e\ln2},\quad
+ E_n=\omega_\ell+n\omega+C_H\sqrt{2n\omega},\qquad
+ d_n=\lambda_n+E_n+\frac{\lambda_n+n\omega}{1-\rho}.
+\]
+Omit $C_H$ and the entropy term of $c_0$ without readout. Assume all full transition rows are within TV $\rho<1$ of each other and a policy from the prescribed start meets every date's constraints with uniform slack $\eta>0$ at bounded average rate $C$.
+
+\begin{theorem}[Grid cycle test]\label{th:grid}
+The following bounds hold, the lower one even without slack or mixing,
+\[
+ \frac{(\lambda_n-E_n)_+^2}{nc_0^2}\le R^*
+ \le\frac{\eta\log_2(m_n)/n+d_n C}{\eta+d_n}.
+\]
+If $E_n\to0$ and $\log m_n=o(n)$, then $R^*=0$ iff $\lambda_n\to0$. Equivalently $R^*>0$ iff $\lambda_n>E_n$ at some finite length.
+\end{theorem}
+\begin{proof}
+Two continuity bounds will be used. For a binary variable $B$ and an arbitrary record $W$,
+\[
+ |H_P(B\mid W)-H_Q(B\mid W)|\le C_H\|\sqrt P-\sqrt Q\|_2 .
+\]
+Indeed for two square-root densities $v_i$ relative to a common record measure, the entropy integrand $-\sum_i v_i^2\log_2(v_i^2/\|v\|^2)$ has gradient components $-2v_i\log_2(v_i^2/\|v\|^2)$ extended by continuity. The bound $u\ln^2u\le4/\mathrm e^2$ gives gradient norm at most $C_H\|v\|$. Integrate on the line segment and use Cauchy--Schwarz with global norm at most one. The squared distance is at most $2\tv(P,Q)$ by pointwise comparison, and at most $(\ln2)D_{\rm KL,2}(P\Vert Q)$ by Jensen's inequality for the affinity. The subscript denotes bits.
+
+Consider an actual $n$-block of total information $r$. Augment the record for evaluating readout by the exact initial state $S_1$, preserving actions. This only improves readout. Construct a surrogate with the same initial joint law of state and earlier public record. In its sequential factorization replace each conditional message law given $(S_{1:i},H_i^-)$ by its actual conditional law given $(S_1,H_i^-)$. Keep the other factors, including policy and physical transitions. The original pre-message log here excludes the evaluation augmentation.
+
+By the relative entropy chain rule, the divergence from the actual block to the surrogate in bits is
+\[
+ \sum_i I(S_{1:i};Y_i\mid S_1,H_i^-)
+ =\sum_i\{I(S_{1:i};Y_i\mid H_i^-)-I(S_1;Y_i\mid H_i^-)\}\le r.
+\]
+For finite $r$, the conditional information is finite by data processing from $\Omega$ given the record, so the requisite absolute continuity holds almost surely. Infinite $r$ gives a vacuous lower bound. The surrogate can simulate the old log and subsequent messages given its initial state and free observations. Pinsker for losses, gate and endpoint, and the preceding entropy bound applied to $(GX,H^+,S_1)$ change the constraints and terminal law by at most $c_0\sqrt r$.
+
+In the grid experiment, sample the cell of $S_1$ and then simulate $(S_1,\text{old log})$ from the prescribed conditional law given the cell. Use the same surrogate kernels on free histories, extending null histories arbitrarily. Couple each next cell maximally while the paths agree. The disagreement probability is at most $n\omega$. On agreement, losses differ by at most $\omega_\ell$. The entropy bound applies to the same augmented records because the task and observations are cell functions. This costs at most $E_n$. In the grid all auxiliary simulated information, including the fine initial state, cancels from the normalized posterior given the starting cell and visible path. This is the path-factor argument of Appendix~\ref{app:flow}.
+
+Average the free flows over $k$ consecutive blocks. Linear stage violations average directly. The true endpoint cell mismatch telescopes to at most $1/k$. Thus
+\[
+ \lambda_n\le 1/k+c_0\sqrt{k^{-1}\textstyle\sum_j r_j}+E_n.
+\]
+Let $k$ grow and take the infimum over protocols to get the lower bound.
+
+For the upper bound, disclose the starting cell at each block and execute the LP policy. Its grid block kernel contracts TV by $\rho$ because each row mixes last-step transition rows. Given any current cell and any conditional distribution inside it, the true terminal cell law differs from this grid row by at most $n\omega$. The starting cell law therefore differs from the target after $k$ blocks by at most $\rho^k+(\lambda_n+n\omega)/(1-\rho)$ by iteration. Within a block, condition on the initial cell and ignore earlier records. The same coupling and entropy argument costs $E_n$ uniformly in the fine starting law. A change of initial cell weights affects each average by at most their TV because the cell is disclosed and the scores are bounded. Restoring older records can only improve readout. Total violation is at most $d_n+\rho^k$.
+
+Keep a fraction $\alpha>d_n/(\eta+d_n)$ with the backup, and switch the other independent cohorts from backup at block boundaries in batches of mass at most $\xi$. The total excess is at most $(1-\alpha)d_n+\xi/(1-\rho)$. Choose $\xi>0$ small enough that backup slack covers it at every date. The finite startup vanishes and the switched cohorts pay at most $\log_2m_n$ bits per block. Let $\alpha$ decrease to its infimum. The two asymptotic equivalences follow from the bounds.
+\end{proof}
+
+\noindent The upper bound applies to population averages at each date. For finite states, singleton cells give $E_n=0$ and a backup of rate $C=\log_2m$ by revealing the state and sampling the original backup's conditional action at each date.
+
+\subsection{A continuous example and practical limits}
+On a compact subset of fixed-dimensional Euclidean space with uniformly Lipschitz losses and transition laws in TV, use cells of diameter at most $n^{-2}$ refined by the finite observations and task bit. Then $m_n$ grows at most polynomially and $E_n\to0$. These hypotheses need independent justification in a learning system. Deterministic updates of real weights can give disjoint transition laws for arbitrarily close weights.
+
+\st{Example.} Let $S\in[0,1]$ with transition density
+\[
+ k(s'\mid s)=1+\tfrac12(2s-1)(2s'-1),\qquad X=\ind_{\{S\ge1/2\}}.
+\]
+There is no observation or readout constraint. Predict the bit with error at most $1/4$ in expectation at each date. Revealing it gives a strict backup of rate at most one. Integrating the absolute density difference gives row TV $|s-t|/4$. With 16 equal cells and $n=2$, $\omega\le1/64$, $\omega_\ell=0$ and $E_2\le1/32$. Even knowing the starting state, the second bit has probability $1/2+(2s-1)/8$ of one. Therefore every grid policy has second-date error at least $3/8$, so $\lambda_2\ge1/8$. The lower bound gives $R^*\ge(3/32)^2/\ln 2>0.0126$ bits per date. For this example a direct conditional entropy bound is stronger. Its purpose is to check the approximation penalty on a continuous law.
+
+\section{What is being measured?}\label{app:limits}
+\st{A batch verdict.} A negative verdict permits two poor models. If taking action changes a case's outcome, the shared-truth assumption needs a separate causal design. No ordering rule repairs bad labels or reveals unreviewable outcomes.
+
+\st{A comparison within groups.} A different partition changes both overlap and the question. The agreement example concerns only strata defined by two predictions. Relabeling an unrecorded mode can reverse a signed covariance while preserving all observed outputs. The model index identifies a distinct contrast.
+
+\st{A conditional risk limit.} Theorem~\ref{th:cap} bounds the probability of error after each message within each mode. Mistakes remain possible. The prefix, grid and biased-prior results concern expectations over histories. Individual trajectories can exceed these budgets.
+
+\st{A rate bound.} The information in a label depends on the public log. Saved reviews cannot be converted directly into saved Shannon bits. These experiments test frozen predictions. They establish neither better self-training nor intentional concealment.

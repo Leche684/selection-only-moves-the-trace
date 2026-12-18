@@ -1,0 +1,85 @@
+\newpage
+\section{Six counts suffice for two alert rules}
+Freeze two binary predictions on the same $N$ cases. An alert is a positive prediction. Each case has one binary truth unaffected by either rule. Let $a,b>0$ count alerts by $A,B$, $t$ count true $A$ alerts, $h$ count true alerts in their intersection and $m$ count $B$-only alerts. Assume all $A$ alerts have labels. Write $K$ for the number of true positives among the $m$ additions. We impose no independence or calibration assumption. We assume reference labels are correct.
+
+Compare $B$ minus $A$. Write $F$ for the difference in mean loss on all cases, with false positive and false negative costs $c_+,c_->0$. Write $R$ for the difference in false discovery proportions, i.e. errors \emph{among alerts}. With $c_+=c_-=1$, $F$ compares error rates. If the unobserved number of positives in the batch is $P$, the loss total for $A$ is $c_+(a-t)+c_-(P-t)$. The same $P$ occurs for $B$, giving
+\begin{equation}\label{eq:gaps}
+ F=\frac{c_+(b-a)-(c_++c_-)(h+K-t)}{N},\qquad
+ R=\frac{t}{a}-\frac{h+K}{b}.
+\end{equation}
+The false positive rate among true negatives requires a different denominator. The six counts generally identify neither model's absolute error.
+
+\begin{theorem}[Exact reversal set]\label{th:counts}
+For nonnegative margins $d_F,d_R$, a reversal means opposite signs with $|F|>d_F$ and $|R|>d_R$. Put $s=c_++c_-$ and
+\[
+ f=t-h+c_+(b-a)/s,\quad r=bt/a-h,\quad u=Nd_F/s,\quad v=bd_R.
+\]
+If $f\ge r$, take the integers in $(r+v,f-u)$, where $B$ looks better on alerts. Otherwise take those in $(f+u,r-v)$, where $A$ looks better. Intersect with $\{0,\ldots,m\}$ to get $I$. After $i$ additional reviews with $j$ positives, the sharp count set is $J=[j,j+m-i]\cap\mathbb Z$. Exclude reversal if $I\cap J=\varnothing$, certify it if $J\subseteq I$ and continue otherwise.
+\end{theorem}
+\begin{proof}
+Both gaps are decreasing affine functions, $F=s(f-K)/N$ and $R=(r-K)/b$. Solving the two strict inequalities gives the stated interval, with at most one orientation. Every integer in $J$ is attainable by choosing that many total positives. A rule stopping with certainty when both outcomes are attainable must be wrong on a completion of the same prefix.
+\end{proof}
+
+The threshold spacing satisfies $r-f=(b-a)(t/a-c_+/s)$. Thus $|r-f|\le u+v$ alone rules out a reversal. Clipping and integer rounding can exclude more. For an open interval $(x,y)$ use $\lfloor x\rfloor+1$ and $\lceil y\rceil-1$ before clipping.
+
+\begin{cor}[When the joint check helps]\label{th:rect}
+If $I$ is nonempty, deciding from the two separate exact projections gives the same answer on \emph{every} nonempty integer interval $J$ as the joint check. All gains over those projections occur when $I$ is empty.
+\end{cor}
+\begin{proof}
+Suppose $f\ge r$ and $I=[L,U]\ne\varnothing$. Separate feasibility for the true orientation means $\max J\ge L$ and $\min J\le U$. This is exactly intersection. Separate feasibility of the other orientation requires points beyond both ends and hence also intersection. Necessity in a specified orientation is always equivalent to both marginal inequalities holding throughout. The case $f<r$ exchanges the gaps.
+\end{proof}
+
+\section{How many reviews should an audit buy?}\label{sec:random}
+The exact test works for any order. With no informative ordering, sample the $m$ additions uniformly without replacement. Conditional on any arrangement with $K=k$, all $\binom{m}{k}$ strings of labels are equally likely. For $I=[L,U]$ nonempty and proper, the exact test stops at the first decisive prefix. If $k<L$, this takes $m-L+1$ negatives. If $k>U$, it takes $U+1$ positives. The respective expected review counts are
+\[
+ \frac{(m-L+1)(m+1)}{m-k+1}, \qquad \frac{(U+1)(m+1)}{k+1}.
+\]
+Indeed the $q+1$ spaces around $q$ marked items have equal mean length $(m-q)/(q+1)$. Inside $I$ one must see both $L$ hits and $m-U$ misses. The recursion below covers all cases.
+
+\begin{theorem}[Review complexity under a risk limit]\label{th:LP}
+Allow randomization and bound the probability of an incorrect decision by $\alpha$ on \emph{each} possible assignment of labels. For a fixed total $k$, uniform order with exact stopping minimizes the worst expected number of reviews among arrangements of $k$ positives when $\alpha=0$. For $0<\alpha<1$, a linear program with $O(m^2)$ variables gives the minimum worst-case expected size over all assignments. It also gives the minimum mean size under design weights on $k$ and uniform arrangements within $k$.
+\end{theorem}
+\begin{proof}
+Randomly relabel the unknown cases before applying a rule. This averages over arrangements at fixed $k$ without worsening maximal cost or risk. With unit query costs and unrestricted assignments, each unseen item under this randomization has the same conditional law. The zero-risk statement follows from Theorem~\ref{th:counts}. This comparison permits no additional assumptions relating features to truths.
+
+At depth $i$ with $j$ hits, let $x_{ij},y_{ij},z_{ij}$ be the probabilities of reaching the node and choosing exclusion, inclusion or continuation, averaged over the $\binom ij$ equally weighted prefix strings. A prefix's probability given $k$ depends only on $i,j$. For nonnegative variables set the root sum to one, $z_{mj}=0$ and
+\[
+ x_{ij}+y_{ij}+z_{ij}=\frac{i-j}{i}z_{i-1,j}+\frac ji z_{i-1,j-1}\quad(i>0)
+\]
+with absent terms zero. This follows by conditioning on the last bit. Conversely normalize these three flows by their sum to obtain a rule, arbitrary on null nodes. Let
+\[
+ H_k(i,j)=\binom ij\binom{m-i}{k-j}\big/\binom mk,
+\quad C_k=\sum_{ij}H_k(i,j)z_{ij},
+\quad E_k=\sum_{ij}H_k(i,j)
+ \begin{cases} x_{ij}&k\in I,\\ y_{ij}&k\notin I .\end{cases}
+\]
+We count each purchased review once. Enforce $E_k\le\alpha$ for every $k$ and minimize a common upper bound on the $C_k$, or their prescribed weighted sum. A node with a forced verdict can always stop correctly. Removing such nodes gives the smaller program used here. Dense budget rows can still have $O(m^3)$ coefficients.
+\end{proof}
+\st{What the guarantee buys.} It concerns one frozen comparison. A threshold search on the same labels needs simultaneous error control. Appendix~\ref{app:checks} gives a solver-independent price lower bound and an exact upper bound after rounding. The two need not coincide numerically.
+
+\section{How much does consistent accounting save?}\label{sec:spam}
+\st{Design.} We trained a logistic classifier and a 32-unit ReLU network on two public spam datasets \cite{spam,sms}. This follow-up was specified after the language-model replay and before fitting these classifiers. After collapsing duplicate representations and removing three conflicting email groups, we retained 4,204 emails and 5,159 texts. Ten hash splits put approximately 60\% into development. Only training cases determine the vocabulary or standardization. The baseline is logistic at $0.50$. Each split compares it with both models at cutoffs $0.20,0.35,0.50,0.65,0.80$, excluding the identical baseline. We charge only for new labels, hide all outcomes outside the old alerts and use both gaps strictly above 0.5 percentage points. Test-set truths reappear only to evaluate the audit.
+
+\begin{center}
+{\small\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Comparison set & Pairs & Reversals & No query & Census & Separate & Joint & Joint CS\\
+\midrule
+Email &90&26&41&38.40&28.01&25.81&17.39\\
+SMS &90&1&64&10.40&4.01&3.72&2.48\\
+Neural candidates &100&12&58&23.25&15.80&13.65&11.36\\
+Any new alert &136&12&61&32.29&21.19&19.54&13.15\\
+Initially unresolved &75&8&0&49.92&35.43&35.43&23.84\\
+Actual reversals &27&27&19&12.89&11.14&11.14&11.06\\
+\midrule
+All &180&27&105&24.40&16.01&14.76&9.93\\
+\bottomrule
+\end{tabular}}\par
+\end{center}
+\noindent\small\textbf{Table 1.} The last four columns are arithmetic means of expected new reviews. The census checks all $m$ additions. Separate and Joint stop at the first decision under exact marginal and joint feasibility. Joint CS uses a 95\% time-uniform count confidence sequence. Rows overlap. All expectations use exact path counts, conditional on each realized total. \normalsize
+
+\st{Attribution.} The marginal check allowed a reversal in 115 comparisons. The joint check allowed 94, including 19 already forced. Of the 105 immediate decisions, 44 had no new alerts. Against the exact early-stopping baseline, the reduction is $1-14.76346/16.01353=7.81\%$. All incremental savings come from the 21 additional exclusions. The reduction against an indiscriminate census is much larger and blends two effects. In the eight initially unresolved reversals, determining the truth can require nearly a census.
+
+\st{Sensitivity.} Strict sign alone yields 74 reversals. At a one-point margin only 14 remain, all already forced. Of the 27 main reversals, 21 favor $B$ on alerts alone. Nearly all occur in one dataset. Splits reuse examples, and thresholds reuse models. These counts do not estimate a population frequency.
+
+\st{Allowing mistakes.} Using the same 95\% count sequence for both procedures, separate projections cost 10.96 and the joint check 9.93. A decision-specific test costs 9.86 but loses to the joint sequence on 32 panels and wins on 38. Appendix~\ref{app:checks} details both and the optimized designs. These are conditional expected queries. They do not measure labor saved, guarantee that either policy is safe in deployment or authorize choosing the winning threshold after observing the results.

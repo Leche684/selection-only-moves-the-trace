@@ -1,0 +1,63 @@
+
+\section{One review queue for many candidate rules}\label{sec:family}
+A threshold sweep changes the economics. Once a new alert is checked, all rules that flagged it can share the label. Computing the cost separately for each candidate can reward an algorithm for avoiding reviews that someone else still needs.
+
+Freeze the incumbent and a family of candidates. For candidate $j$, let $M_j$ contain its new alerts, $m_j=|M_j|$, $K_j$ their true positive count and $I_j=[L_j,U_j]$ the nonempty reversal interval of Theorem~\ref{th:counts}. A certificate is a set of revealed labels that determines the complete vector of decisions for every completion. Given the \emph{actual} labels, define required numbers of negatives and positives by
+\[
+ (d_{j0},d_{j1})=\begin{cases}
+ (m_j-L_j+1,0)&K_j<L_j,\\
+ (0,U_j+1)&K_j>U_j,\\
+ (m_j-U_j,L_j)&K_j\in I_j .
+ \end{cases}
+\]
+Use $(0,0)$ for an initially decided comparison. Write $m_{ij,y}$ for the number of cases of truth $y$ in $M_i\cap M_j$.
+
+\begin{theorem}[Smallest shared certificate]\label{th:path}
+Suppose candidates can be ordered so the appearances of each new alert are consecutive. This includes two threshold sweeps, the first from high cutoff to low and the second from low to high. The smallest certificate has size
+\[
+ \boxed{\displaystyle
+ \sum_{y=0}^1\max_{j_1<\cdots<j_s}
+ \left(\sum_{i=1}^s d_{j_i y}-\sum_{i=1}^{s-1}m_{j_i j_{i+1},y}\right).}
+\]
+Allow the empty subsequence. After tabulating intersections, a longest-path recurrence computes the value in quadratic time in the number of candidates.
+\end{theorem}
+\begin{proof}
+A verdict is forced precisely when the two demands hold, by the sharp prefix set. If either fails for a candidate, complete that candidate's unknown labels to change its decision and fill all others arbitrarily. The truth classes therefore give separate minimum interval covers with demands \cite{cover}. Fix one, write $D$ for the candidate by item incidence matrix and solve $\min\sum x_i$ subject to $Dx\ge d$, $0\le x_i\le1$.
+
+Every square submatrix of $D$ has consecutive column ones. Subtract each preceding row from the next, proceeding upwards. Each column now has at most one entry of each sign. Expand on a sparse column or use the zero column sums if all have both entries. Induction gives determinants in $\{0,\pm1\}$. Appending identity rows and transposing preserve this property, so integer right sides and costs yield integral primal and dual vertices. The dual, after eliminating upper-bound prices, maximizes
+\[
+ d^\top u-\sum_i [(D^\top u)_i-1]_+,\qquad u\ge0.
+\]
+An integer price above one can decrease by one without loss, since the number of intervals covering its row is at least the demand. For binary $u$, an interval covering $s'$ selected rows incurs penalty $(s'-1)_+$, exactly its count of consecutive selected pairs. This proves the formula. The best path ending at $j$ has value $d_{jy}+\max(0,\max_{i<j}\{V_i-m_{ij,y}\})$ with $V_i$ the corresponding earlier values.
+\end{proof}
+
+\subsection{Which item should be reviewed next?}
+The certificate is a retrospective lower bound. It uses hidden labels. Before seeing them, use the following policies. Start with a uniform random ordering of the union. Skip any item needed by no open comparison. Stop each comparison as soon as its verdict is forced. Compare three choices of priority.
+
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{Uniform} keeps the initial random ordering.
+\item \textbf{Initial} prioritizes items shared by the largest number of initially open comparisons.
+\item \textbf{Live} recomputes this number when a comparison closes. Break ties by the same initial random order for both priority rules.
+\end{itemize}
+All three use zero-error stopping. On each of 20 development families we used 500 paired permutations. With Uniform, checking the two projections separately takes 66.299 distinct labels versus 66.190 for the joint interval, a reduction of just 0.16\%. The cost difference of 7.81\% in Table 1 nearly disappears because many labels serve other comparisons. The union census averages 87.30.
+
+\begin{center}
+\small\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Dataset & Floor & Uniform & Initial & Live & Saving & Wins \\
+\midrule
+Email &79.60&112.84&99.18&97.09&13.96\%&10/10\\
+SMS &12.60&19.54&19.95&18.53&5.15\%&9/10\\
+\midrule
+Phishing Websites &132.20&170.07&151.66&150.66&11.41\%&10/10\\
+MAGIC (simulated) &956.60&1,084.04&1,029.86&997.99&7.94\%&10/10\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\small\textbf{Table 2.} Mean distinct reviews per family of nine candidates. Saving is one minus the ratio of mean Live to Uniform cost. Wins count splits with a lower mean under Live than Uniform. One SMS split tied. Every floor has matching primal and dual checks. \normalsize
+
+\st{Two additional datasets.} After the development runs, we fixed a local protocol before downloading and fitting two other UCI datasets \cite{phish,magic}. Deduplication and removal of conflicting groups left 5,721 of 11,055 and 18,905 of 19,020 cases respectively. We used the same fitting schedules and thresholds, standardizing raw numerical features on training cases. Both surpassed the specified 5\% reduction and eight wins per ten splits. Relative to Initial, however, Live saved just 0.66\% and 3.09\%, winning seven and eight splits respectively. This is an internal check on different datasets with shared code, not an independent replication.
+
+\st{A counterexample.} In eight cases the incumbent flags five with four true. Each of two alternatives flags only a common new positive and a distinct new negative. Both reversal sets are $\{2\}$. Live must examine the common positive first and then both negatives. Checking the two negatives first suffices. Uniform needs $8/3$ on average. High overlap does not guarantee informative labels.
+
+\st{Risk across a family.} For statistical rules use only Uniform. Each still-open comparison sees a uniform prefix of its own list. Dividing 5\% over the initially unresolved comparisons controls the probability of any wrong decision by a union bound, even with shared outcomes. On the development families the confidence sequence and direct test averaged 53.80 and 53.16 reviews, with 10 and 12 erroneous families per 10,000 replayed orders. These counts describe the frozen replay. The formal guarantee is 5\% per family.

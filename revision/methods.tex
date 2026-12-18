@@ -1,0 +1,88 @@
+\newpage
+
+\appendix
+\section{Audit rules and independent certificates}\label{app:checks}
+\subsection{Time-uniform counts and first-passage decisions}
+For an unknown total $k$ in a batch of $m$, after $i$ uniform draws without replacement and $j$ hits, retain the physically feasible totals satisfying
+\begin{equation}\label{eq:hyper}
+ (i+1)\binom{k}{j}\binom{m-k}{i-j}\ \ge\ \alpha\binom mi .
+\end{equation}
+This is a prior-to-posterior ratio construction \cite{ws}. Under the mixture with a uniform total, the observed hit count is uniform on $0,\dots,i$ by Vandermonde's identity. Conditional on the count, the order is uniform under both laws. The mixture likelihood divided by the likelihood under the true $k$, on its support, is a nonnegative supermartingale starting at one. Indeed, summing over possible continuations can only omit mixture mass on impossible branches. The maximal inequality at $1/\alpha$ proves simultaneous coverage. The adjacent likelihood ratio is at least one exactly when $i(k+1)\le j(m+1)$ on the common support. Thus the retained set is an interval computable by integer bisection. At the census it is a singleton.
+
+A separate procedure directly tests membership in $[L,U]$. To reject a lower-bound null $k\ge k_0$, use a lower crossing boundary for $j$. At each $i<m$, include the largest initial segment whose cumulative first-crossing probability under $k_0$ is at most $i\alpha'/m$. For each $j$, multiply the number of still live prefix strings there by $\binom{m-i}{k_0-j}$ and divide by $\binom{m}{k_0}$. Count a string only at first crossing. At the census reject exactly for $j<k_0$. Coupling by a common permutation of nested sets of hits shows the crossing probability is maximal at $k_0$ over the null.
+
+\begin{prop}[Decision-specific risk]
+To exclude membership, split $\alpha$ over the nonvacuous nulls $k\ge L$ and $m-k\ge m-U$ and reject on either crossing. To certify membership, test $m-k\ge m-L+1$ and $k\ge U+1$ each at $\alpha$, requiring both rejections at the same date. Ignore impossible exterior sides. Stop at the first decision, prioritizing a conclusive census bound and then exclusion. Uniformly in the assignment the probability of an erroneous decision is at most $\alpha$.
+\end{prop}
+\begin{proof}
+Inside, apply a union bound to the exclusion crossings. Outside, at least one of the exterior nulls is true. Erroneous inclusion requires a crossing for that very null. Requiring simultaneous crossings is conservative. Conclusive deterministic decisions are always safe.
+\end{proof}
+
+\st{Implementation.} In \code{audit/alerts.py}, the two complementary tests count misses instead of hits. The recursion uses only integer arithmetic. At $m=0$, for an empty interval or when the entire range is inside, use the deterministic verdict without constructing a test. The same exact path count applied separately to each $k$ yields expected lengths and error probabilities for fixed boundaries, without Monte Carlo.
+
+\subsection{How to verify a numerical policy without trusting its optimizer}
+Write $P_{ij}(k)=\binom{m-i}{k-j}/\binom mk$ for the probability of \emph{one particular} prefix string at node $(i,j)$, zero for impossible counts. Set $V_{ij}=0$ when membership is certain. For nonnegative prices $\gamma_k,\lambda_k$ with $\sum_k\gamma_k>0$, define, backwards on the remaining nodes,
+\[
+ V_{ij}=\min\left\{\sum_{k\in I}P_{ij}(k)\lambda_k,\quad
+ \sum_{k\notin I}P_{ij}(k)\lambda_k,\quad
+ \sum_k P_{ij}(k)\gamma_k+V_{i+1,j}+V_{i+1,j+1}\right\}.
+\]
+\begin{prop}[Price certificate]\label{prop:price}
+The quantity $(V_{00}-\alpha\sum_k\lambda_k)/\sum_k\gamma_k$ lower-bounds the optimal worst expected length. For the design-average objective the same bound holds with $\gamma$ proportional to the design weights.
+\end{prop}
+\begin{proof}
+At a single prefix the three terms are the costs of excluding, including and buying another observation in the weighted sum $\sum_k(\gamma_k C_k+\lambda_k E_k)$. The children's probabilities are already unconditional prefix masses. Induction minimizes that sum over all rules, including randomized ones. Subtracting maximal allowed penalties leaves a lower bound on weighted costs. Divide by total weight and use the maximum or the specified average.
+\end{proof}
+
+For an upper bound, round the two cumulative stop probabilities to multiples of $2^{-32}$. Sum over continuations using the flow equations of Theorem~\ref{th:LP}. This is exact with denominators dividing $2^{32m}\binom{m}{k}$. If the resulting maximum error $e_{\max}$ exceeds $\alpha$, run this rule with probability $\alpha/e_{\max}$ and otherwise take a full census. This independent initial coin restores feasibility. The checker retains every possible $k$, including totals whose path probabilities were dropped during numerical optimization.
+
+\st{How solutions were found.} For $m<70$ we used a sparse LP. For larger $m$ we mixed deterministic rules, starting with exact stopping. Prices from the restricted LP give the three-way recursion above and hence a new deterministic column. A mixture compresses to node probabilities by averaging flows before normalization. This search can stop early. Only the integer check supplies the certificate. The uniform objective gives equal weight to each total $0,\dots,m$, not to each binary string.
+
+\panel{The 75 initially undecided comparisons give 66 distinct interval problems including orientation. For two objectives all 132 policies have a certified gap below $10^{-6}$ review in their own design objective. A policy need not minimize length at the actual total. Ties may give different costs there. We supply the checked policies.}
+
+\st{Use.} Save the design, random order and coins before checking outcomes. Never restart an unfavorable draw. The risk guarantee averages over this randomization for a fixed batch. It need not hold conditional on the realized coins. At a smaller hard cap, report unresolved if the rule has not stopped. Counting that event as a negative decision invalidates the guarantee.
+
+\subsection{What the review savings cost}\label{app:comparison}
+The following comparison is exploratory. The practical question is how much of a gain remains if a simpler rule also uses more of its allowed risk. For each batch we tried nominal levels $0.05,0.10,\dots,0.95$ in \eqref{eq:hyper}. We retained the resulting \emph{decision rules} with error at most $0.05$ for every possible total, calculated by complete path counting. Among these rules we minimized mean length with equal weights on the totals. This uses only the interval and $m$. The selected confidence intervals themselves may have coverage well below 95\%.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Rule & Actual & Uniform & Worst & Actual error & Max error \\
+\midrule
+Exact early stop &14.763&15.082&20.731&0&0\\
+Confidence sequence &9.934&10.643&20.618&0.029\%&2.023\%\\
+Decision boundaries &9.865&10.156&20.161&0.054\%&4.102\%\\
+Level search &9.110&9.955&20.439&0.120\%&4.972\%\\
+Equal-weight LP &8.350&8.862&18.910&1.736\%&5.000\%\\
+Minimax LP &10.419&10.697&18.608&1.952\%&5.000\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\small\textbf{Table 4.} Average expected reviews across 180 comparisons. Actual uses each withheld total, Uniform averages over all totals per batch, and Worst takes the maximum per batch before averaging. Actual error is the average probability at withheld totals. Max error takes a maximum over both batches and totals. All values are rounded. \normalsize
+
+\st{Hard cases.} The 105 immediate decisions cost nothing and contribute no risk. Among the remaining 75, the equal-weight LP requires 20.04 reviews with 4.166\% error, versus 21.86 and 0.288\% after level search. The LP spends fewer expected reviews at all 75 actual totals. On the eight actual reversals in this subset, the LP needs 34.48 reviews with 3.67\% error. The level search needs 36.53 with 2.63\% error. The different error rates matter even with the same five-percent upper limit.
+
+\st{A concrete limit.} In the opening email example the actual $K=27$ sits on the left edge of $I$. The exact rule takes 46.29 of 47 reviews in expectation. The level search takes 45.13, with 3.12\% error. The equal-weight LP takes 42.20 with 5.00\% error. Large average savings can coexist with substantial work on precisely the cases where the models differ in rank.
+
+\st{Choice of rule.} For a fixed batch with reliable labels, use the exact test when a wrong answer is unacceptable. If successive gap estimates are needed, retain the confidence sequence. The optimized decisions are suitable only when both a predeclared per-comparison error budget and randomized judgments are acceptable. Independent review costs, time to obtain a label and the cost of a wrong deployment decision call for separate measurement.
+
+\section{Joint feasibility with arbitrary label masks}\label{app:paired}
+Group the missing rows by equality of the two answers and by the pair of gates. For each disagreement group of size $m$, let $i,j,k$ count the cases where only $A$ hits, only $B$ hits or neither hits. Require $i+j+k=m$ with integer bounds $l_s\le (i,j,k)_s\le u_s$ for coordinates $s=1,2,3$. For binary truth set $k=0$. For more options assume each allowed category can occur on every row in its group. In an agreement group count joint hits and misses. Tighten each coordinate using the sum and the other bounds. Linear extrema follow by filling from the lower bounds in order of increasing or decreasing coefficient.
+
+\begin{theorem}[Two parities suffice]
+For arbitrary missing labels, a common strict margin $d$ and the above integer bounds, feasibility of either specified reversal orientation can be decided in $O(N)$ integer operations with a fixed number of groups.
+\end{theorem}
+\begin{proof}
+Consider $NF\ge\lfloor Nd\rfloor+1$ and $abR\le-\lfloor abd\rfloor-1$. Exchange the models for the other case. Add labeled contributions once, and minimize the reported contribution of each agreement group independently as it leaves $F$ unchanged. In a disagreement group put $z=i-j$, $A=bg^A$ and $B=ag^B$. For fixed $z$ the reported numerator $Az+(A-B)j$ is minimized at the appropriate endpoint of
+\[
+ \max\{l_2,l_1-z,\lceil(m-u_3-z)/2\rceil\}\le j\le
+ \min\{u_2,u_1-z,\lfloor(m-l_3-z)/2\rfloor\}.
+\]
+On either parity of $z$ the endpoints are respectively convex and concave envelopes of affine functions on that lattice. The feasible $z$ form a contiguous step-two interval. The minimum is convex there, using the lower endpoint for $A\ge B$ and the upper otherwise. Its successive costs have slopes among $2A,A+B,2B$, including the integer lattice transitions because the endpoints have integer step changes between $-2$ and $0$. All are nonnegative.
+
+Choose one parity per disagreement group in at most $2^4$ ways. Begin at all left endpoints and take the cheapest successive increments until the full threshold is reached. An exchange of two increments proves optimality since each list is nondecreasing, with ties resolved in prefix order. Discard infeasible choices and compare the minimum with the reported bound. The scans and fixed-way merges are linear. A forced orientation requires both marginal inequalities for all completions. The code tests forcing separately for each direction.
+\end{proof}
+
+\st{Sampling.} For a uniform random permutation within each group, apply \eqref{eq:hyper} to each category total with a Bonferroni split, using one test for complementary pairs. Intersect with the integer simplex. Empty intersections trigger deterministic bounds. Simultaneous validity covers any interleaving decided without looking at future labels. For the direct uniform baselines we instead bound three totals jointly by a union bound, counting disagreement hits by each model and hits by $B$ on new releases. Intersect their implied marginal bounds with the deterministic constraints. These direct bounds can be conservative.

@@ -1,0 +1,34 @@
+\newpage
+\section*{Relation to previous work}
+\st{Paired audits.} Active model comparison and disagreement sampling \cite{sawade,pay} and certificates for selective metrics \cite{kuboyama} motivate the label budget. Our estimand is a strict conflict between two rankings. We give count boundaries and compare with strong marginal checks. Agreements can matter under different gates, an observation already present in \cite{kuboyama}.
+
+\st{Sampling.} Sequential hypergeometric tests and exact finite-population audits have a substantial history \cite{xiong,kato,hu}. Our confidence sequence specializes \cite{ws}. The design LP and price recursion use standard sequential decision tools \cite{novikov}. The concrete deliverable is a checked policy for a two-sided membership decision with a risk constraint for every finite total.
+
+\st{Group composition and control.} Separating rates from composition is classical \cite{kitagawa}. The attainable set in Theorem~\ref{th:mix} uses binary decision geometry \cite{blackwell}. Partial identification under missing group labels has related treatments \cite{kallus}. The flow construction uses belief-state LPs and finite approximation ideas \cite{poupart,saldi}. It specializes them to a block with a terminal TV constraint and a charged reset. We make no priority claim for these general techniques.
+
+\begingroup\small
+\renewcommand{\refname}{References and data}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\raggedright
+\bibitem{spam} M. Hopkins, E. Reeber, G. Forman and J. Suermondt. \href{https://doi.org/10.24432/C53G6X}{Spambase}. UCI, 1999.
+\bibitem{sms} T. Almeida and J. Hidalgo. \href{https://doi.org/10.24432/C5CC84}{SMS Spam Collection}. UCI, 2011.
+\bibitem{phish} R. Mohammad and L. McCluskey. \href{https://doi.org/10.24432/C51W2X}{Phishing Websites}. UCI, 2012.
+\bibitem{magic} R. Bock. \href{https://doi.org/10.24432/C52C8B}{MAGIC Gamma Telescope}. UCI, 2004.
+\bibitem{cover} D. Krupa R, A. Basu Roy, M. De and S. Govindarajan. \href{https://web.iitd.ac.in/~minati/archive/HitCover.pdf}{Demand Hitting and Covering of Intervals}.
+\bibitem{yang} D. Yang, Y.-H. H. Tsai and M. Yamada. \paper{2412.14737}{On Verbalized Confidence Scores for LLMs}. \href{https://doi.org/10.5281/zenodo.14531920}{Archived outputs}. See \code{replay/SOURCES.md} for task versions and answer keys.
+\bibitem{kuboyama} T. Kuboyama. \paper{2609.18622}{How Many Labels Does Model Choice Need? Certificates and Budgets for Selective Prediction}. arXiv:2609.18622.
+\bibitem{sawade} C. Sawade, N. Landwehr and T. Scheffer. \href{https://papers.nips.cc/paper/4495-active-comparison-of-prediction-models.pdf}{Active Comparison of Prediction Models}. NeurIPS, 2012.
+\bibitem{pay} V. B. Balachandran. \paper{2609.17560}{Pay Only for Disagreement}. arXiv:2609.17560.
+\bibitem{ws} I. Waudby-Smith and A. Ramdas. \paper{2006.04347}{Confidence Sequences for Sampling Without Replacement}. arXiv:2006.04347.
+\bibitem{xiong} X. Xiong. \href{https://docs.lib.purdue.edu/dissertations/AAI9334445/}{Sequential Tests for Hypergeometric Distribution}. Purdue dissertation.
+\bibitem{kato} M. Kato and K. Nakagawa. \paper{2604.06116}{Sequential Audit Sampling for Finite Populations with Exact and Simulation-based Guarantee}. arXiv:2604.06116.
+\bibitem{hu} Y. Hu, Z. Zhou, Y. Zhu and K. Liang. \href{https://doi.org/10.3390/math14183427}{Exact Finite-Population Sequential Auditing for Selective Release from Model-Proposed Candidate Sets}. Mathematics 14, 3427.
+\bibitem{novikov} A. Novikov. \paper{2212.05151}{A Numerical Approach to Sequential Multi-Hypothesis Testing for Bernoulli Model}. arXiv:2212.05151.
+\bibitem{kitagawa} E. M. Kitagawa. \href{https://doi.org/10.1080/01621459.1955.10501299}{Components of a Difference Between Two Rates}. JASA, 1955.
+\bibitem{blackwell} N. Bertschinger and J. Rauh. \paper{1401.3146}{The Blackwell Relation Defines No Lattice}. arXiv:1401.3146.
+\bibitem{kallus} N. Kallus, X. Mao and A. Zhou. \paper{1906.00285}{Assessing Algorithmic Fairness with Unobserved Protected Class Using Data Combination}. Management Science.
+\bibitem{poupart} P. Poupart et al. \href{https://cs.uwaterloo.ca/~ppoupart/publications/constrained-pomdps/poupart-aaai15-calp.pdf}{Approximate Linear Programming for Constrained Partially Observable Markov Decision Processes}. AAAI, 2015.
+\bibitem{saldi} N. Saldi, S. Y\"uksel and T. Linder. \paper{1710.07009}{Finite Model Approximations for Partially Observed Markov Decision Processes with Discounted Cost}. arXiv:1710.07009.
+\end{thebibliography}
+\endgroup
+\noindent\small\textbf{Disclosure.} Leche684 formulated the questions and directed the study. ChatGPT assisted with proofs, software, analysis and writing. Gemini provided critical feedback. This working paper has not been peer reviewed. The original control manuscript and its proofs accompany this edition. Third-party sources retain their own terms.

@@ -1,0 +1,61 @@
+
+\newpage
+\section{When a withheld output is still a prediction}\label{sec:paired}
+Consider a model that chooses a provisional answer to each multiple-choice question before deciding whether to release it. A withheld answer can be right or wrong. We require \emph{both} frozen provisional choices $A_i,B_i$ and release flags $g_i^A,g_i^B$ for every question. There is one shared truth per question. Let $x_i,y_i$ be indicators that $A_i,B_i$ respectively are correct. The two positive release counts are again $a,b$. Then
+\[
+ F=N^{-1}\sum_i(x_i-y_i),\qquad
+ R=(ab)^{-1}\sum_i(bg_i^Ax_i-ag_i^By_i).
+\]
+These are differences in full and reported error rates. We compare actual output rules, without estimating a latent cause. If both systems release every answer then $F=R$ identically. A rectangle formed from two marginal ranges can still contain opposite signs.
+
+\subsection{A sharp label budget}
+Suppose first that every $A$ release is labeled. Among the remaining cases let $d$ count disagreements released only by $B$, $h$ disagreements withheld by both, and $e$ equal answers released only by $B$. Equal answers withheld by both make no contribution. A case where the systems agree can still change $R$ if the gates differ \cite{kuboyama}. For this section $h$ counts hidden disagreements.
+
+\begin{theorem}[Label budget]\label{th:width}
+The sharp widths of $F,R$ are $2(d+h)/N$ and $(d+e)/b$. To reduce them to $w_F,w_R$ or less, put
+\[
+ p=(d+h-\lfloor Nw_F/2\rfloor)_+,\qquad q=(d+e-\lfloor bw_R\rfloor)_+ .
+\]
+The exact minimum number of further labels is $p+q-\min(p,q,d)$. To minimize the larger width at every prefix, query the $d$ cases first, then reduce the larger remaining width.
+\end{theorem}
+\begin{proof}
+Each disagreement allows either model alone to be correct, giving full contribution range $2/N$. Each new release can change its reported contribution by $1/b$. Choices of truth on different cases are unrestricted, so each marginal width adds. Querying a case removes precisely its two widths regardless of the answer. Meeting both goals needs at least $p$ and $q$ reductions, sharing at most $\min(p,q,d)$. Using the shared reductions first and then satisfying residual requirements attains the bound. Adaptivity cannot lower it. For the prefix rule, a shared query weakly dominates either single reduction. After those are exhausted the two residual widths are decreasing lists with fixed decrements. Removing their largest current entry at each step minimizes the largest remaining entry, including ties.
+\end{proof}
+
+\st{Arbitrary label masks.} All eight equality and gate patterns are allowed by the code. In a disagreement, the possible hit pairs are $(1,0),(0,1),(0,0)$, with the last excluded for binary truth. An agreement allows $(1,1),(0,0)$. Compute each row's ranges directly. Given a fixed budget, enumerate the number of disagreements to query. Within disagreements and agreements separately, take the largest reported widths. For the chosen split, the full width is fixed and the reported width is minimal. This proves optimality for both widths jointly under the maximum criterion. Appendix~\ref{app:paired} gives the exact \emph{joint} reversal check with arbitrary missingness.
+
+\section{Six language models, five question sets}\label{sec:lm}
+\st{Frozen design.} We replayed the single-response percentage-confidence prompt in the public archive of Yang, Tsai and Yamada \cite{yang}. We used all 15 forward pairs in the order Gemma 1.1 2B IT, Gemma 1.1 7B IT, Qwen 1.5 7B Chat, Llama 3 8B Instruct, GPT-3.5 Turbo and GPT-4o mini. ARC-Challenge, ARC-Easy, CommonsenseQA, MMLU and SciQ contribute 4,621 validation questions. Of 27,726 responses, 27,540 had an in-range confidence and valid option token. We checked question order, confidence and option correctness against the archive and separate validation keys. Pairwise deletion removed 907 of 69,315 pair--question entries. Results condition on parsable answers.
+
+Each model releases the top half by confidence, rounding down. A common hash of task and ID breaks ties. These are imposed gates. On average, 61.9\% of paired items share the cutoff score within a model. Changing this rule can materially change a conclusion.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Release rule & Quarter & Half & Half, new ties & Three quarters & $\ge90\%$\\
+\midrule
+Opposite signs / 75 &4&3&4&2&0\\
+Reversals ($>1$ pt) / 75 &2&1&2&0&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent At half coverage, only the Gemma 7B vs Qwen comparison on SciQ crossed both margins ($-1.001$ and $+2.004$ points). With only baseline releases labeled, every main panel remained unresolved. The joint test removed \emph{no} orientation beyond the rectangle in any of the 375 gate comparisons. Querying every remaining raw disagreement resolved 30 of 75 main panels. Comparing released outputs after mapping withheld answers to one abstention symbol resolved 32.
+
+\st{Precision versus decisions.} For sharp widths at most 0.10 on both axes, Theorem~\ref{th:width} needed 173.93 labels on average. Random order among only relevant rows needed 198.00, versus 336.73 over all unknowns, 327.32 prioritizing raw disagreement and 286.25 prioritizing gated disagreement. These are exact target widths, corresponding to five-point worst-case midpoint error on each gap. Each random comparator uses 100 permutations per panel with fallback to all remaining cases.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+95\% decisions at matched cost &10\% budget&25\% budget&50\% budget\\
+\midrule
+Deterministic width order, stratified &31.8\%&66.0\%&99.0\%\\
+Proportional order, same inference &49.0\%&73.5\%&97.5\%\\
+Uniform on relevant rows, direct &46.8\%&72.1\%&97.6\%\\
+Uniform on all unknown rows, direct &36.2\%&45.9\%&59.3\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\small\textbf{Table 3.} Fraction resolved. Budgets count initially unlabeled rows, rounded up and capped at the relevant census. Costs average 46.00, 114.45 and 216.08. Each column averages 100 paired random orders per panel, then 75 panels.\normalsize
+
+Every resolved decision in this replay agreed with the withheld labels. At 10\% and 25\% none of the procedures detected the one main reversal. Resolution mostly means ruling reversals out. At small budgets proportional sampling performed better than worst-case width allocation. The two direct methods also use different inference, so comparisons with them combine allocation and inference effects.

@@ -1,0 +1,51 @@
+
+\section{When selection alone could explain a gap}\label{sec:trace}
+The original question concerned a covariance within tasks. We can also pose it about observed models. Stack two evaluations of the same inputs, one from each model, with equal weight. The model index $Z=0,1$ is then independent of the input by construction. This gives a well-defined audit without guessing an unobserved cognitive state.
+
+\subsection{When does the factor one half survive?}
+Write $H$ for a recorded pre-decision context, $X$ for a task stratum, $G$ for release and $e$ for the binary error on release. In this subsection they may have any joint law with $Z$. For $J=H$ or $J=(X,H)$ let $S_J=\E[G\Cov(e,Z\mid J,G)]$, abbreviating the latter as $S_X$. Put $A_G=\E|\Cov(G,Z\mid X,H)|$. Use zero for unobservable conditional error means with zero release probability.
+
+\begin{theorem}[Coverage and composition correction]\label{th:trace}
+Let $r_x=\E[e\mid X,H,G=1]$, $\bar r=\E[e\mid H,G=1]$, $g_x=\E[G\mid X,H]$, $p=\E[Z\mid H]$ and $p_x=\E[Z\mid X,H]$. With $D_x=\E[G(Z-p)\mid X,H]$,
+\begin{align*}
+ S_H-S_X&=\E[(r_x-\bar r)D_x],\\
+ |S_H-S_X|&\le \tfrac12 A_G+\tfrac12\E[g_x|p_x-p|]
+   +\E[|\tfrac12-\bar r|\,|\Cov(G,Z\mid H)|].
+\end{align*}
+In particular $|S_H-S_X|\le A_G/2$ if $Z$ is conditionally independent of $X$ and the two groups have equal release rates in each context. No optimality or fair-task assumption is needed.
+\end{theorem}
+\begin{proof}
+The weighted covariances equal $\E[G(e-\bar r)Z]$ and $\E[G(e-r_x)Z]$. Subtract and use $\E[G(r_x-\bar r)\mid H]=0$ to center $Z$. Insert $1/2$ between the means, use $|r_x-1/2|\le1/2$, and expand $D_x=\Cov(G,Z\mid X,H)+g_x(p_x-p)$. The conditional mean of $D_x$ given $H$ is $\Cov(G,Z\mid H)$.
+\end{proof}
+
+In the stacked design with a single context, let $a_x,b_x$ be report counts in each stratum and $i_x,j_x$ their errors. Then
+\[
+ S_H=\frac{ab}{2N(a+b)}R,\quad
+ S_X=\sum_{x:a_x+b_x>0}\frac{a_xj_x-b_xi_x}{2N(a_x+b_x)},\qquad
+ A_G=\frac{\sum_x|b_x-a_x|}{4N}.
+\]
+For binary alerts stratified by truth, $S_X=0$ identically. Equal-size lists with one true alert replaced by one false alert attain the half bound. If $A$ reports $k$ true cases and $B$ adds one false case, $|S_H|/A_G=2k/(2k+1)$, attaining the corrected bound. In 69 of the 180 realized comparisons omitting the coverage correction would fail. Correlation of $Z$ and $X$ also matters. With $G=1$ always and $e=X=Z$ a fair bit, $A_G=S_X=0$ yet $S_H=1/4$. The case-mix term is exact there.
+
+\subsection{What if the error totals cannot be joined to groups?}\label{sec:mix}
+Suppose a dashboard contains only the fractions $p_x=a_x/a,q_x=b_x/b$ of reports in each stratum and intervals $[l_A,u_A],[l_B,u_B]$ for the overall error rates on reports. Can the gap arise entirely from different mixtures? Allow arbitrary real conditional risks $s_x,t_x\in[0,1]$. Their averages under $p,q$ must lie in the two intervals. Do not assume that the models report on the same cases within a stratum.
+
+\begin{theorem}[Sharp bound from two histograms]\label{th:mix}
+Let $D(z)=\sum_x\min(q_x,zp_x)$ and $T=\{q_x/p_x:p_xq_x>0\}$. The minimum of $\max_{x:p_xq_x>0}|t_x-s_x|$ over the allowed risks is
+\[
+ \boxed{\displaystyle
+ \max_{z\in T}\left[1-
+ \frac{\min\{1-l_B+zu_A,\ u_B+z(1-l_A)\}}{D(z)}\right]_+ .}
+\]
+An empty maximum is zero. For fixed integer tables this is a valid lower bound. Exact attainment applies to the relaxation to real rates with only these summaries.
+\end{theorem}
+\begin{proof}
+At tolerance $d\in[0,1]$, the unit square cut by $|s-t|\le d$ equals the sum of $(1-d)$ times the diagonal segment and $d$ times the square, as seen at the vertices. On one-sided support the absent coordinate can be set equal to the other. Thus the feasible pair of averages fills
+\[
+ (1-d)\sum_x[0,(p_x,q_x)]+d[0,1]^2,
+\]
+where sums add sets. For normal $(-z,1)$ with $z>0$ its maximum projection is $1-(1-d)D(z)$. For the opposite normal it is $z-(1-d)D(z)$. To intersect the specified rectangle these maxima must reach its corresponding minima $l_B-zu_A$ and $zl_A-u_B$. Normals of common sign cannot strictly separate because both diagonal corners are feasible. The separating hyperplane theorem makes these conditions sufficient. Between adjacent ratios each test is affine, and at zero and infinity the coordinate tests are automatic. Testing the knots and solving for $d$ proves the claim. Sorting followed by a cumulative sum computes all tests in $O(k\log k)$ operations for $k$ groups.
+\end{proof}
+
+\st{An archive example.} At three-quarter coverage on CommonsenseQA, Qwen and GPT-3.5 made 168 and 200 errors on 908 reports each. When their provisional answers disagreed they reported 202 and 169 cases, otherwise 706 and 739. The aggregate gap $32/908$ is smaller than the composition TV $33/908$, so testing $z=1$ gives zero. At $z=739/706$ the sharp lower bound is $2131/80131$, or 2.659 points. At least one common stratum must have higher error under the second model.
+
+\st{Exploratory check.} In the 75 half-coverage comparisons this agreement partition yields a positive bound in 71, versus 68 for $z=1$. All computed bounds fall below or at the observed maximum. The result depends on the chosen partition and reveals no causal effect. Aggregation can still hide different levels of difficulty inside either group. Use \code{python3 -B -m audit.mix examples/strata.csv 168 200} to reproduce the example.

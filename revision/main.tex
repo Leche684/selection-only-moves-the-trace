@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=20mm,bottom=20mm,left=19mm,right=19mm,headheight=14pt,headsep=12pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{RGB}{19,46,56}
+\definecolor{accent}{RGB}{0,104,94}
+\definecolor{quiet}{RGB}{75,95,102}
+\definecolor{mist}{RGB}{233,245,239}
+\definecolor{rust}{RGB}{163,69,40}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+pdftitle={Selection Only Moves the Trace: Auditing Model Ranking Reversals with Missing Labels},
+pdfauthor={Leche684},pdfsubject={Finite-batch model comparison and information-constrained control}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\KL}{D_{\rm KL}}
+\newcommand{\blue}[1]{{\color{accent}#1}}
+\newcommand{\st}[1]{\smallskip\noindent{\color{accent}\bfseries #1}\quad}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep}{\color{ink}#1}}\endgroup\par\smallskip}
+\newcommand{\band}[4]{\colorbox{#1}{\parbox[c][1.1cm][c]{#2\linewidth}{\centering\color{#3}#4}}}
+\newcommand{\paper}[2]{\href{https://arxiv.org/abs/#1}{#2}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\makeatletter
+\def\ps@study{\def\@oddhead{\small\sffamily\color{quiet}SELECTION ONLY MOVES THE TRACE\hfill MODEL AUDITS \quad / \quad 1.1}\let\@evenhead\@oddhead
+\def\@oddfoot{\small\sffamily\color{quiet}Leche684\hfill\thepage}\let\@evenfoot\@oddfoot}
+\renewcommand\section{\@startsection{section}{1}{0pt}{-1.95ex plus -.35ex minus -.2ex}{.85ex plus .1ex}{\normalfont\large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.25ex minus -.1ex}{.6ex plus .1ex}{\normalfont\normalsize\bfseries\color{accent}}}
+\makeatother
+\pagestyle{study}
+\raggedbottom
+\setlength{\parskip}{1.1pt}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=5500 \clubpenalty=5500
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{3pt plus 2pt}
+\setlength{\belowdisplayshortskip}{4pt plus 2pt}
+\thispagestyle{empty}
+\noindent{\small\sffamily\color{accent}SELECTIVE PREDICTION \quad / \quad INFORMATION THEORY\hfill RESEARCH EDITION \quad 1.1}
+\par\smallskip\noindent{\color{accent}\rule{\linewidth}{1.1pt}}
+\par\medskip\noindent{\fontsize{24}{28}\selectfont\bfseries\color{ink}Selection Only Moves the Trace\par}
+\smallskip\noindent{\large\color{ink}Auditing model ranking reversals with missing labels\par}
+\medskip\noindent\textbf{Leche684}\hfill{\small\sffamily\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}\quad / \quad Working paper \quad / \quad 2026}\par\medskip
+\noindent\textbf{Abstract.}
+A new classifier can make fewer errors overall while looking worse among its alerts. We show how six counts determine exactly which missing labels could reverse the ranking. In 180 retrospective spam comparisons, 27 rankings reverse beyond a half-point margin. Joint accounting saves 7.81\% of reviews when each comparison pays separately, but only 0.16\% when nine candidates share one queue. For two threshold sweeps, pairwise overlaps determine the smallest retrospective certificate. A rule that prioritizes items shared by still-open comparisons saved 11.41\% and 7.94\% versus random order on two additional datasets. Against a static priority rule the gains were 0.66\% and 3.09\%. We also give a sharp group-composition bound from aggregate reports, replay six language models and extend the underlying information-control results.
+
+\section{What would change the decision?}
+A logistic email filter flags 687 of 1,721 messages. Its replacement, a neural network, flags 726. Suppose the old alerts were checked, but the other messages were never reviewed. The complete observable comparison fits in four cells.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Alert pattern & Messages & Confirmed spam & Information needed for the comparison\\
+\midrule
+Both &679&636& Already checked\\
+Old only &8&3& Already checked\\
+New only &47&\textcolor{rust}{$K$}& \textbf{The only unknown that matters}\\
+Neither &987&Unknown& Cancels in the error difference\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\panel{\textbf{Exactly 27 to 35.} If this many new-only alerts are genuine, the new rule makes fewer errors overall but a larger fraction of its alerts are wrong. Each gap then strictly exceeds 0.5 percentage points. Fewer than 27 or more than 35 gives a different conclusion.}
+
+To check this, subtract the old error rate from the new one, first on the full batch and then among each rule's own alerts. The two differences are
+\[
+ \frac{45-2K}{1{,}721} \qquad\text{and}\qquad
+ \frac{639}{687}-\frac{636+K}{726}.
+\]
+\noindent The first falls below $-0.005$ at $K=27$. The second stays above $0.005$ through $K=35$.
+\begin{center}
+\setlength{\fboxsep}{0pt}\small
+\band{mist}{.558}{ink}{\textbf{0--26}\\No reversal}\hfill%
+\band{accent}{.186}{white}{\textbf{27--35}\\Reversal}\hfill%
+\band{mist}{.248}{ink}{\textbf{36--47}\\No reversal}
+\end{center}
+
+\noindent The withheld labels give $K=27$. The candidate makes 95 errors against 104 for the incumbent. Its fraction of false alerts is $63/726$ against $48/687$. The gaps are $-0.523$ and $+1.691$ percentage points. At $K=26$ the first gap shrinks below the required margin. The distinction matters when the result sits one case from a boundary.
+
+\st{Reproduce the decision.} The offline file \code{audit.html} opens on this case. From the repository root, run \code{python3 -B -m audit counts 1721 687 726 639 636 47}. No task text, hidden mode, prediction score or label on a common negative is needed. The example uses a fixed test split. Outcomes are fixed before either decision.
+
+\st{Where to start.} Use Sections~2--5 for alerts, Sections~6--7 for predictions with a separate release decision and Section~8 for group summaries. Appendices~C--E connect the audit to information costs in a dynamic model. They count bits. The experiments count distinct labels.
+\input{alerts}
+\input{family}
+\input{paired}
+\input{trace}
+\input{methods}
+\input{control}
+\input{references}
+\end{document}
