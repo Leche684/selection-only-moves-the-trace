@@ -1,0 +1,16 @@
+Running audit.py
+PASS  audit reference JSON
+Running persistent.py
+PASS  persistent reference JSON
+Running verify.py
+common 50 PASS 6302 leaves; gap >= 1.4043664009477652e-08 S >= 3.9010177799170265e-06
+margin 50 PASS 8287 leaves; gap >= 4.463481424465954e-07 S >= 0.0001239855951231661
+wide 50 PASS 63783 leaves; gap >= 1.66627298625599e-08 S >= 4.628536072637246e-06
+common 47 PASS 6302 leaves; gap >= 1.4028856298864412e-08 S >= 3.896904523514877e-06
+margin 47 PASS 8287 leaves; gap >= 4.463333596049779e-07 S >= 0.00012398148877679205
+wide 47 PASS 63785 leaves; gap >= 1.6647931033730856e-08 S >= 4.624425280042033e-06
+All certificates passed.
+Running audit_directions.py
+PASS 8 full-depth checks; nominal: 0.11680074459148507 example: 0.461517202916897 0.46411545231811646
+PASS  source hashes, row fractions and certified tests at both precisions
+All reproduction checks passed.
