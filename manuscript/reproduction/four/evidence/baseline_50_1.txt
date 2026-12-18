@@ -1,0 +1,12 @@
+mode 1, precision 50, sigma 0.0660103752
+Hessian row 0 <= 0.0319255701262
+Hessian row 1 <= 0.0309217265561
+000 cells=68 depth=18 residual >= -3.406100486103e-07
+001 cells=68 depth=18 residual >= -3.406100486103e-07
+010 cells=42 depth=10 residual >= 1.0898752664801e-05
+011 cells=42 depth=10 residual >= 1.0898752664801e-05
+100 cells=29 depth=12 residual >= 3.5285523972028e-05
+101 cells=36 depth=14 residual >= 5.3255941807606e-06
+110 cells=3717 depth=32 residual >= -3.9986019562122e-07
+111 cells=1754 depth=28 residual >= -3.9766686033005e-07
+lower dyad 131504584539932 / 2^50, 0.11679953408000

@@ -1,0 +1,175 @@
+{
+  "source_sha256": {
+    "audit_directions.py": "00849b3f3b97c3819cbfe69f3066b345475979da12fa9b59ff4b9acc4e8dc7e2",
+    "base/interval.h": "b01d72644ad9eccc23cdb1c42905e5cc1cc837303168289bb0d30364732797be",
+    "base/lower.cpp": "f53e57dbf960a6d57adb27939880986da69b488335787c31bcf7a9566d07d186",
+    "base/upper.cpp": "cbbdcc66db1a7caf930f013763e67d5495d53f25ca2b9b1710385a7bb3d1b3cc",
+    "common.h": "9dfe98e37a09415ee403d119f40ce86a296b03bddbb007f580827b6d51566d7f",
+    "prepare.py": "ab6214bfa7962c35cfd6aed9172df525ea571a2f4879f5cc8f9f65cfaa8e0aaa",
+    "robust.cpp": "f6c75cb4f08ead6765fe75268340c8f641583949fc753ae35ca605ce29863d04",
+    "sensitivity.cpp": "867ab356c5b5bd2d12dd5835143d642cb771cb8d3cc525d35726d811684ebebc",
+    "verify.py": "ff5ec0bd2ff776e07b3c4dd621f1f782d0b1eb5db24fd2bcd074db61fdb61cd3"
+  },
+  "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)\nTarget: arm64-apple-darwin25.6.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin\n",
+  "flags": [
+    "-std=c++17",
+    "-O3",
+    "-Ibase",
+    "-fno-sanitize-recover=all",
+    "-fsanitize=undefined"
+  ],
+  "exactRows": [
+    [
+      "1535274/1953125",
+      "20923/3906250",
+      "44226/1953125",
+      "726327/3906250"
+    ],
+    [
+      "2879307/3906250",
+      "13216/1953125",
+      "82943/3906250",
+      "458784/1953125"
+    ],
+    [
+      "285417/1953125",
+      "495292/1953125",
+      "1035958/1953125",
+      "136458/1953125"
+    ],
+    [
+      "522261/3906250",
+      "583443/1953125",
+      "947807/1953125",
+      "321489/3906250"
+    ]
+  ],
+  "tests": [
+    {
+      "test": "common",
+      "precision": 50,
+      "TV": ".00000122",
+      "depth": 12,
+      "partitions": 3,
+      "uniform": true,
+      "constants": [
+        ".00000006",
+        ".000002001",
+        "0",
+        ".155"
+      ],
+      "leaves": 6302,
+      "upperInterceptHi": "16438428799547/140737488355328",
+      "lowerInterceptLo": "16438430776017/140737488355328",
+      "gapLo": "988235/70368744177664",
+      "covarianceLo": "4392155555/1125899906842624",
+      "gapDecimal": 1.4043664009477652e-08,
+      "covarianceDecimal": 3.9010177799170265e-06
+    },
+    {
+      "test": "margin",
+      "precision": 50,
+      "TV": ".000040",
+      "depth": 12,
+      "partitions": 3,
+      "uniform": false,
+      "constants": [
+        ".000000062",
+        ".00000293",
+        "-.000005",
+        "-.063"
+      ],
+      "leaves": 8287,
+      "upperInterceptHi": "131506090202851/1125899906842624",
+      "lowerInterceptLo": "131506592746183/1125899906842624",
+      "gapLo": "125635833/281474976710656",
+      "covarianceLo": "139595369999/1125899906842624",
+      "gapDecimal": 4.463481424465954e-07,
+      "covarianceDecimal": 0.0001239855951231661
+    },
+    {
+      "test": "wide",
+      "precision": 50,
+      "TV": ".000050",
+      "depth": 12,
+      "partitions": 8,
+      "uniform": false,
+      "constants": [
+        ".00000006",
+        ".000003407",
+        "-.0000055",
+        "-.06"
+      ],
+      "leaves": 63783,
+      "upperInterceptHi": "131506135657319/1125899906842624",
+      "lowerInterceptLo": "131506154417885/1125899906842624",
+      "gapLo": "9380283/562949953421312",
+      "covarianceLo": "5211268333/1125899906842624",
+      "gapDecimal": 1.66627298625599e-08,
+      "covarianceDecimal": 4.628536072637246e-06
+    },
+    {
+      "test": "common",
+      "precision": 47,
+      "TV": ".00000122",
+      "depth": 12,
+      "partitions": 3,
+      "uniform": true,
+      "constants": [
+        ".00000006",
+        ".000002001",
+        "0",
+        ".155"
+      ],
+      "leaves": 6302,
+      "upperInterceptHi": "16438428801625/140737488355328",
+      "lowerInterceptLo": "16438430776011/140737488355328",
+      "gapLo": "987193/70368744177664",
+      "covarianceLo": "548440555/140737488355328",
+      "gapDecimal": 1.4028856298864412e-08,
+      "covarianceDecimal": 3.896904523514877e-06
+    },
+    {
+      "test": "margin",
+      "precision": 47,
+      "TV": ".000040",
+      "depth": 12,
+      "partitions": 3,
+      "uniform": false,
+      "constants": [
+        ".000000062",
+        ".00000293",
+        "-.000005",
+        "-.063"
+      ],
+      "leaves": 8287,
+      "upperInterceptHi": "8219130638717/70368744177664",
+      "lowerInterceptLo": "8219162046635/70368744177664",
+      "gapLo": "15703959/35184372088832",
+      "covarianceLo": "17448843333/140737488355328",
+      "gapDecimal": 4.463333596049779e-07,
+      "covarianceDecimal": 0.00012398148877679205
+    },
+    {
+      "test": "wide",
+      "precision": 47,
+      "TV": ".000050",
+      "depth": 12,
+      "partitions": 8,
+      "uniform": false,
+      "constants": [
+        ".00000006",
+        ".000003407",
+        "-.0000055",
+        "-.06"
+      ],
+      "leaves": 63785,
+      "upperInterceptHi": "16438266959243/140737488355328",
+      "lowerInterceptLo": "16438269302231/140737488355328",
+      "gapLo": "585747/35184372088832",
+      "covarianceLo": "650829999/140737488355328",
+      "gapDecimal": 1.6647931033730856e-08,
+      "covarianceDecimal": 4.624425280042033e-06
+    }
+  ]
+}
