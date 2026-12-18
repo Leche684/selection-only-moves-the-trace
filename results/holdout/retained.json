@@ -1,0 +1,14 @@
+{
+  "phishing": {
+    "raw": 11055,
+    "unique_vectors": 5785,
+    "conflicting": 64,
+    "retained": 5721
+  },
+  "magic": {
+    "raw": 19020,
+    "unique_vectors": 18905,
+    "conflicting": 0,
+    "retained": 18905
+  }
+}
