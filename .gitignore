@@ -1,0 +1,27 @@
+# Generated files only. Store private inputs and review records outside the checkout.
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.log
+*.aux
+*.out
+*.xdv
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+main.pdf
+*.parquet
+*.part
+*.zip
+*.bundle
+build/
+inputs/
+private/
+local/
+plan.json
+queue.csv
+reviews.csv
+*.key
+*.pem
